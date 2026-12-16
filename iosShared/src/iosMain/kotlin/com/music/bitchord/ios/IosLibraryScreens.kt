@@ -1,5 +1,11 @@
 package com.music.bitchord.ios
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.ViewCarousel
+import com.music.bitchord.data.settings.NowPlayingLayout
+import com.music.bitchord.ui.player.NowPlayingLayoutPicker
+import com.music.bitchord.ui.player.VinylAppearanceEditor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -91,6 +97,10 @@ import kotlinx.coroutines.launch
 internal sealed interface LibraryPage {
     data object Settings : LibraryPage
     data object Addons : LibraryPage
+    /** Settings' player style: the default player, Vinyl or Poster. */
+    data object PlayerStyle : LibraryPage
+    /** Settings' Vinyl look: the record's colour and finish. */
+    data object VinylLook : LibraryPage
     data object Liked : LibraryPage
     data object Downloads : LibraryPage
     data object History : LibraryPage
@@ -507,7 +517,7 @@ internal fun IosLibraryList(page: LibraryPage, padding: PaddingValues, playback:
 
 /** Settings, in its groups: Playback, Display, Sources, Storage. Every row does what it says. */
 @Composable
-internal fun IosSettingsScreen(padding: PaddingValues, playback: IosPlayback.State, onBack: () -> Unit, onAddons: () -> Unit) {
+internal fun IosSettingsScreen(padding: PaddingValues, playback: IosPlayback.State, onBack: () -> Unit, go: (LibraryPage) -> Unit) {
     val colors = LocalIosColors.current
     val settings = IosPlayerSettings
     val theme by IosAppearance.theme.collectAsState()
@@ -518,6 +528,7 @@ internal fun IosSettingsScreen(padding: PaddingValues, playback: IosPlayback.Sta
     val systemBlur by IosReduce.systemBlur.collectAsState()
     val lyricsBlur by settings.lyricsBlur.collectAsState()
     val nerdStats by settings.showNerdStats.collectAsState()
+    val playerStyle by settings.nowPlayingLayout.collectAsState()
     val quality by IosSources.quality.collectAsState()
     val sources by SourceRegistry.configs.collectAsState()
     val cacheLimitMb by IosMediaCache.limitMb.collectAsState()
@@ -561,6 +572,12 @@ internal fun IosSettingsScreen(padding: PaddingValues, playback: IosPlayback.Sta
                 GroupDivider()
                 SettingLine(Icons.Rounded.Contrast, "Liquid Glass", trailing = { IosSwitch(liquidGlass) { IosAppearance.liquidGlass.value = !liquidGlass } })
                 GroupDivider()
+                SettingLine(Icons.Rounded.ViewCarousel, "Player style", playerStyle.label, chevron = true, onClick = { go(LibraryPage.PlayerStyle) })
+                if (playerStyle == NowPlayingLayout.VINYL) {
+                    GroupDivider()
+                    SettingLine(Icons.Rounded.Album, "Vinyl look", null, chevron = true, onClick = { go(LibraryPage.VinylLook) })
+                }
+                GroupDivider()
                 // iOS's Reduce Motion / Reduce Transparency turn these on: shown on, and fixed, while they do.
                 SettingLine(
                     Icons.Rounded.MotionPhotosOff, "Reduce animation", note = if (systemMotion) "On in iOS Settings" else null,
@@ -587,7 +604,7 @@ internal fun IosSettingsScreen(padding: PaddingValues, playback: IosPlayback.Sta
                     SettingLine(Icons.Rounded.Language, config.displayName, trailing = { IosSwitch(config.enabled) { SourceRegistry.setEnabled(config.id, !config.enabled) } })
                 }
                 GroupDivider()
-                SettingLine(Icons.Rounded.Extension, "Addons", if (addons.isEmpty()) "None" else "${addons.size} added", chevron = true, onClick = onAddons)
+                SettingLine(Icons.Rounded.Extension, "Addons", if (addons.isEmpty()) "None" else "${addons.size} added", chevron = true, onClick = { go(LibraryPage.Addons) })
             }
         }
         item {
@@ -620,6 +637,54 @@ internal fun IosSettingsScreen(padding: PaddingValues, playback: IosPlayback.Sta
                         .padding(16.dp),
                 )
             }
+        }
+    }
+}
+
+private val NowPlayingLayout.label: String
+    get() = when (this) {
+        NowPlayingLayout.DEFAULT -> "Default"
+        NowPlayingLayout.VINYL -> "Vinyl"
+        NowPlayingLayout.POSTER -> "Poster"
+    }
+
+/** The player's style, picked from live previews of the three; Apply keeps it. */
+@Composable
+internal fun IosPlayerStyleScreen(padding: PaddingValues, playback: IosPlayback.State, onBack: () -> Unit) {
+    val style by IosPlayerSettings.nowPlayingLayout.collectAsState()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val room = maxHeight
+        Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding())) {
+            BackRow("Settings", onBack)
+            LargeTitle("Player style")
+            NowPlayingLayoutPicker(
+                selected = style,
+                onApply = { IosPlayerSettings.setNowPlayingLayout(it); onBack() },
+                onDismiss = onBack,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                artwork = playback.song?.thumbnailUrl,
+                showTitle = false,
+                availableHeight = room,
+            )
+        }
+    }
+}
+
+/** The record's colour and finish, previewed on the playing song's cover. */
+@Composable
+internal fun IosVinylLookScreen(padding: PaddingValues, playback: IosPlayback.State, onBack: () -> Unit) {
+    val look by IosPlayerSettings.vinylAppearance.collectAsState()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val room = maxHeight
+        Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+            BackRow("Settings", onBack)
+            LargeTitle("Vinyl look")
+            VinylAppearanceEditor(
+                look, IosPlayerSettings::setVinylAppearance, playback.song?.thumbnailUrl,
+                Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp),
+                availableHeight = room,
+                bottomContentPadding = padding.calculateBottomPadding(),
+            )
         }
     }
 }

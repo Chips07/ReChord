@@ -5459,7 +5459,7 @@ private suspend fun AwaitPointerEventScope.dragQueueIn(
 }
 
 @Composable
-private fun PosterLyricsSlot(
+internal fun PosterLyricsSlot(
     spotlightLines: List<LyricLine>,
     spotlightSubLines: List<LyricLine>?,
     subAlpha: Float,

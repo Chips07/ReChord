@@ -332,9 +332,11 @@ private fun IosRoot() {
                                 LibraryPage.Settings -> IosSettingsScreen(
                                     content, playback,
                                     onBack = { libraryPages = libraryPages.dropLast(1) },
-                                    onAddons = { libraryPages = libraryPages + LibraryPage.Addons },
+                                    go = { libraryPages = libraryPages + it },
                                 )
                                 LibraryPage.Addons -> IosAddonsScreen(content) { libraryPages = libraryPages.dropLast(1) }
+                                LibraryPage.PlayerStyle -> IosPlayerStyleScreen(content, playback) { libraryPages = libraryPages.dropLast(1) }
+                                LibraryPage.VinylLook -> IosVinylLookScreen(content, playback) { libraryPages = libraryPages.dropLast(1) }
                                 else -> IosLibraryList(page, content, playback) { libraryPages = libraryPages.dropLast(1) }
                             }
                         }

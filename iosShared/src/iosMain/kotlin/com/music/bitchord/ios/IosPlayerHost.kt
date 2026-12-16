@@ -8,8 +8,12 @@ import com.music.bitchord.data.lyrics.LyricsSource
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.settings.LastPlayerScreen
+import com.music.bitchord.data.settings.NowPlayingLayout
 import com.music.bitchord.data.settings.PlayerTheme
 import com.music.bitchord.data.settings.SmartAnalysis
+import com.music.bitchord.data.settings.VinylAppearance
+import com.music.bitchord.data.settings.VinylColorMode
+import com.music.bitchord.data.settings.VinylFinish
 import com.music.bitchord.ui.player.AudioOutputDevice
 import com.music.bitchord.ui.player.CanvasVideoSpec
 import com.music.bitchord.ui.player.LyricsRomanizationResult
@@ -70,6 +74,37 @@ object IosPlayerSettings : PlayerSettingsSource {
     override val syncedLyrics = IosPrefs.bool("syncedLyrics", true)
     override val translationLanguage = MutableStateFlow("")
     override val versionAlignmentInProgress = MutableStateFlow(false)
+
+    /** The player's style: the default player, Vinyl or Poster. Saved as the enum's name. */
+    val nowPlayingLayout = MutableStateFlow(
+        NowPlayingLayout.entries.firstOrNull { it.name == IosPrefs.string("nowPlayingLayout") } ?: NowPlayingLayout.DEFAULT,
+    )
+
+    fun setNowPlayingLayout(value: NowPlayingLayout) {
+        nowPlayingLayout.value = value
+        IosPrefs.putString("nowPlayingLayout", value.name)
+    }
+
+    override val vinylAppearance = MutableStateFlow(
+        VinylAppearance().let { default ->
+            VinylAppearance(
+                colorMode = VinylColorMode.entries.firstOrNull { it.name == IosPrefs.string("vinylColorMode") } ?: default.colorMode,
+                finish = VinylFinish.entries.firstOrNull { it.name == IosPrefs.string("vinylFinish") } ?: default.finish,
+                customColor = IosPrefs.int("vinylCustomColor", default.customColor),
+                secondaryColor = IosPrefs.string("vinylSecondaryColor")?.toIntOrNull(),
+            )
+        },
+    )
+
+    fun setVinylAppearance(value: VinylAppearance) {
+        if (vinylAppearance.value == value) return
+        vinylAppearance.value = value
+        IosPrefs.putString("vinylColorMode", value.colorMode.name)
+        IosPrefs.putString("vinylFinish", value.finish.name)
+        IosPrefs.putInt("vinylCustomColor", value.customColor)
+        // A string, so "no second colour" is the key's absence, not a colour that happens to be 0.
+        IosPrefs.putString("vinylSecondaryColor", value.secondaryColor?.toString())
+    }
 
     override fun setLastPlayerScreen(value: LastPlayerScreen) {
         lastPlayerScreen.value = value

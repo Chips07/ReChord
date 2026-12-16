@@ -53,6 +53,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -124,6 +125,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
 import com.music.bitchord.data.LikeState
+import com.music.bitchord.data.settings.NowPlayingLayout
+import com.music.bitchord.ui.player.AlternatePlayer
 import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.model.BrowseType
@@ -182,7 +185,14 @@ internal fun IosPlayerScreen(playback: IosPlayback.State, open: (DetailTarget) -
         // Short and narrow too (the smallest iPad window): one column that scrolls, the cover sized to fit.
         val scrolls = short && !twoColumns
         val landscapeWide = !short && maxWidth > maxHeight && maxWidth >= 900.dp
+        val sideways = maxWidth > maxHeight
         Box(Modifier.fillMaxSize().hazeSource(pipelineHaze)) {
+        val layout by IosPlayerSettings.nowPlayingLayout.collectAsState()
+        if (layout != NowPlayingLayout.DEFAULT) {
+            CompositionLocalProvider(LocalOpenPipeline provides { pipelineOpen = true }) {
+                StyledPlayer(layout, song, playback, view, { view = it }, landscape = sideways, open, onClose)
+            }
+        } else {
         Backdrop(song, reduceBlur)
         // Large text grows only so far, as in the bars: the controls keep their room.
         CompositionLocalProvider(
@@ -299,9 +309,93 @@ internal fun IosPlayerScreen(playback: IosPlayback.State, open: (DetailTarget) -
             }
         }
         }
+        }
         if (pipelineOpen) IosAudioPipelineDrawer(pipelineHaze) { pipelineOpen = false }
     }
 }
+
+/**
+ * Vinyl or Poster: the shared layout, with this player's lyrics, queue, quality badge and
+ * Lyrics / Output / Queue row in it, and the same "…" menu.
+ */
+@Composable
+private fun StyledPlayer(
+    layout: NowPlayingLayout,
+    song: Song,
+    playback: IosPlayback.State,
+    view: PlayerView,
+    setView: (PlayerView) -> Unit,
+    landscape: Boolean,
+    open: (DetailTarget) -> Unit,
+    onClose: () -> Unit,
+) {
+    val lyrics = rememberIosLyrics(song, playback.durationMs, playback.loading)
+    val reduceAnimation by IosReduce.motion.collectAsState()
+    val account by IosAccount.state.collectAsState()
+    val overrides by LikeState.overrides.collectAsState()
+    val liked = overrides[song.videoId] == LikeStatus.LIKE
+    val menu = songMenuItems(song, open)
+    var menuOpen by remember { mutableStateOf(false) }
+    val hasNext = playback.current + 1 < playback.queue.size || playback.repeatMode == RepeatModes.ALL
+    val toggle = { it: PlayerView -> setView(if (view == it) PlayerView.MAIN else it) }
+    // Vinyl and Poster are always dark, over the cover's colour: this player's own pieces in them
+    // (lyrics, queue, the bottom row) take the dark theme's colours, in Light too.
+    Box(Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalIosColors provides DarkIosColors) {
+        AlternatePlayer(
+            layout = layout,
+            song = song,
+            previousSong = playback.queue.getOrNull(playback.current - 1),
+            nextSong = playback.queue.getOrNull(playback.current + 1),
+            durationMs = playback.durationMs,
+            position = IosPlayback.position,
+            isPlaying = playback.playing,
+            isLoading = playback.loading,
+            liked = liked,
+            previousEnabled = true,
+            nextEnabled = hasNext,
+            lyricLines = lyrics.lines?.filterNot { it.isGap },
+            lyricsUnavailable = lyrics.unavailable,
+            lyricsOpen = view == PlayerView.LYRICS,
+            queueOpen = view == PlayerView.QUEUE,
+            landscape = landscape,
+            reduceAnimation = reduceAnimation,
+            onSeek = { IosPlayback.seekTo(it) },
+            // A like means something only signed in, and only for a song YouTube knows.
+            onFavorite = { if (account.signedIn && song.localPath == null) rate(song, liked) },
+            onPrevious = { IosPlayback.previous() },
+            onPlayPause = { IosPlayback.toggle() },
+            onNext = { IosPlayback.next() },
+            onMenu = { if (menu.isNotEmpty()) menuOpen = true },
+            onOpenLyrics = { setView(PlayerView.LYRICS) },
+            onDismissPane = { setView(PlayerView.MAIN) },
+            onOpenAlbum = { id -> open(DetailTarget(id, song.albumName.orEmpty(), song.artist, song.thumbnailUrl, BrowseType.ALBUM)) },
+            onOpenArtist = { id, name -> id?.let { open(DetailTarget(it, name, "", null, BrowseType.ARTIST)) } },
+            lyricsPane = { LyricsView(song, playback) },
+            queuePane = { QueuePanel(playback) },
+            quality = { QualityBadge() },
+            actions = { BottomRow(view, toggle) },
+        )
+        }
+        if (view == PlayerView.MAIN) {
+            // The record takes drags, up to the top: this band over the handle is the grabber, as in
+            // the default player. A tap closes; a pull, not taken here, reaches pullDownToClose.
+            val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+            Box(
+                Modifier.align(Alignment.TopCenter).width(if (landscape) 96.dp else GRABBER_WIDTH).height(top + 44.dp)
+                    .semantics { onClick(label = "Close the player") { onClose(); true } }
+                    .pointerInput(Unit) { detectTapGestures { onClose() } },
+            )
+        }
+        // The menu opens beside the "…" button, which sits on the right, around the middle.
+        Box(Modifier.align(Alignment.CenterEnd).padding(end = 16.dp)) {
+            SongMenu(menu, menuOpen) { menuOpen = false }
+        }
+    }
+}
+
+/** Narrower than the record's tonearm leaves free at the top right; sideways, the layout's own 96dp handle. */
+private val GRABBER_WIDTH = 200.dp
 
 /** Opens the audio pipeline drawer; the quality badge, deep in the seek bar, calls it. */
 private val LocalOpenPipeline = staticCompositionLocalOf<() -> Unit> { {} }
@@ -438,11 +532,35 @@ private fun TopBar(song: Song, open: (DetailTarget) -> Unit, onClose: () -> Unit
 /** The song's "…": Download or Remove, Go to album, Go to artist. */
 @Composable
 private fun SongMenuButton(song: Song, open: (DetailTarget) -> Unit) {
+    val items = songMenuItems(song, open)
+    if (items.isEmpty()) {
+        Spacer(Modifier.size(44.dp)) // keeps "Playing from" centred
+        return
+    }
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        GlassRoundButton(Icons.Rounded.MoreHoriz, "More") { expanded = true }
+        SongMenu(items, expanded) { expanded = false }
+    }
+}
+
+/** The song's menu, anchored to whatever holds it. */
+@Composable
+private fun SongMenu(items: List<Pair<String, () -> Unit>>, expanded: Boolean, onDismiss: () -> Unit) {
+    CountPopup(expanded)
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        items.forEach { (label, act) -> DropdownMenuItem(text = { Text(label) }, onClick = { onDismiss(); act() }) }
+    }
+}
+
+/** Download or remove it, go to its album, go to its artist: what applies to this song. */
+@Composable
+private fun songMenuItems(song: Song, open: (DetailTarget) -> Unit): List<Pair<String, () -> Unit>> {
     val downloaded by IosDownloads.songs.collectAsState()
     val busy by IosDownloads.busy.collectAsState()
     val failed by IosDownloads.failed.collectAsState()
     val isDownloaded = downloaded.any { it.videoId == song.videoId }
-    val items = buildList {
+    return buildList {
         if (song.localPath == null) when {
             song.videoId in busy -> Unit
             isDownloaded -> add("Remove download" to { IosDownloads.remove(song.videoId) })
@@ -452,18 +570,6 @@ private fun SongMenuButton(song: Song, open: (DetailTarget) -> Unit) {
         }
         song.albumId?.let { id -> add("Go to album" to { open(DetailTarget(id, song.albumName.orEmpty(), song.artist, song.thumbnailUrl, BrowseType.ALBUM)) }) }
         song.artistId?.let { id -> add("Go to artist" to { open(DetailTarget(id, song.artist, "", null, BrowseType.ARTIST)) }) }
-    }
-    if (items.isEmpty()) {
-        Spacer(Modifier.size(44.dp)) // keeps "Playing from" centred
-        return
-    }
-    var expanded by remember { mutableStateOf(false) }
-    CountPopup(expanded)
-    Box {
-        GlassRoundButton(Icons.Rounded.MoreHoriz, "More") { expanded = true }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            items.forEach { (label, act) -> DropdownMenuItem(text = { Text(label) }, onClick = { expanded = false; act() }) }
-        }
     }
 }
 
@@ -494,13 +600,15 @@ private fun LikeButton(song: Song) {
     val overrides by LikeState.overrides.collectAsState()
     if (!account.signedIn || song.localPath != null) return
     val liked = overrides[song.videoId] == LikeStatus.LIKE
-    GlassRoundButton(if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (liked) "Remove like" else "Like") {
-        val next = if (liked) LikeStatus.INDIFFERENT else LikeStatus.LIKE
-        LikeState.set(song.videoId, next)
-        likeScope.launch {
-            // A rating YouTube refused is put back, so the heart never shows what the account lacks.
-            YtMusicRepository.rate(song.videoId, next).onFailure { LikeState.set(song.videoId, if (liked) LikeStatus.LIKE else LikeStatus.INDIFFERENT) }
-        }
+    GlassRoundButton(if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (liked) "Remove like" else "Like") { rate(song, liked) }
+}
+
+private fun rate(song: Song, liked: Boolean) {
+    val next = if (liked) LikeStatus.INDIFFERENT else LikeStatus.LIKE
+    LikeState.set(song.videoId, next)
+    likeScope.launch {
+        // A rating YouTube refused is put back, so the heart never shows what the account lacks.
+        YtMusicRepository.rate(song.videoId, next).onFailure { LikeState.set(song.videoId, if (liked) LikeStatus.LIKE else LikeStatus.INDIFFERENT) }
     }
 }
 
