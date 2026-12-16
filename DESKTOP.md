@@ -2,8 +2,9 @@
 
 ReChord's desktop app is a Compose Multiplatform application on the JVM (`desktopApp/` with its UI in
 `desktopUi/`), restored from upstream BitChord, which removed its own desktop app in `e4dd63d8`.
-macOS is the supported target; Windows and Linux still compile from the same module but are not
-packaged or tested by ReChord yet.
+Every release ships a Windows installer (`ReChord-<version>-windows-x64-setup.exe`) and a signed,
+notarised macOS disk image for Apple silicon, built by GitHub Actions. Linux still compiles from the
+same module but is not packaged or tested yet.
 
 It is not the phone app: the audio pipeline is the desktop's own (FFmpeg decode, Java Sound or CoreAudio output),
 and `desktopUi` is a frozen copy of the old shared UI rather than today's `sharedUi`. ReChord's

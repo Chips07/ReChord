@@ -27,6 +27,9 @@ Every release is built by GitHub Actions from this repository and ships all four
 > [!NOTE]
 > Android is the most complete app. Windows and macOS share one desktop app, and iOS is an early preview. The Windows installer is not code-signed yet, so SmartScreen may ask before it runs; see the [code signing policy](CODE_SIGNING_POLICY.md).
 
+> [!IMPORTANT]
+> **Coming from another ReChord build?** These releases are signed with their own key, so Android refuses to install them over a ReChord from another source. Back up from Settings if you need to, uninstall the old app, then install this one.
+
 ## Screenshots
 
 <table width="100%">
