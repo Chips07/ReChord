@@ -2,4 +2,7 @@
 // gitignored Local.xcconfig next to this file, which overrides these.
 DEVELOPMENT_TEAM =
 PRODUCT_BUNDLE_IDENTIFIER = com.rechord.ios
+// Simulator builds are Apple-silicon only, like the Kotlin targets (iosSimulatorArm64) and
+// librechordnative.a; without this a build with no concrete simulator asks for x86_64 too.
+EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64
 #include? "Local.xcconfig"
