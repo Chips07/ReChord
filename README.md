@@ -1,10 +1,10 @@
 <div align="center">
   <img src="docs/screenshots/rechord-banner.svg" alt="ReChord — one open-source music player for Android, Windows, macOS and iOS" width="880" />
   <p>
-    <a href="https://github.com/Chips07/ReChord/releases/latest"><img src="https://img.shields.io/github/v/release/Chips07/ReChord?style=flat-square&color=8B5CF6&label=release" alt="Latest release" /></a>
-    <a href="https://github.com/Chips07/ReChord/releases"><img src="https://img.shields.io/github/downloads/Chips07/ReChord/total?style=flat-square&color=D946EF" alt="Downloads" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-F43F5E?style=flat-square" alt="License GPL-3.0" /></a>
-    <img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20iOS-1F2937?style=flat-square" alt="Android, Windows, macOS, iOS" />
+    <a href="https://github.com/Chips07/ReChord/releases/latest"><img src="https://img.shields.io/github/v/release/Chips07/ReChord?style=flat-square&color=FF5A1A&label=release" alt="Latest release" /></a>
+    <a href="https://github.com/Chips07/ReChord/releases"><img src="https://img.shields.io/github/downloads/Chips07/ReChord/total?style=flat-square&color=1C1817" alt="Downloads" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-1C1817?style=flat-square" alt="License GPL-3.0" /></a>
+    <img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20iOS-1C1817?style=flat-square" alt="Android, Windows, macOS, iOS" />
   </p>
   <p><b>Stream YouTube Music, play your hi-res library, and take the same player everywhere.</b><br/>
   Free, open source, no ads, no account required.</p>
