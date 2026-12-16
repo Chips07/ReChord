@@ -4,10 +4,9 @@
     <a href="https://github.com/Chips07/ReChord/releases"><img src="https://img.shields.io/github/v/release/Chips07/ReChord?style=flat-square&color=8B5CF6" alt="Latest Release" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-F43F5E?style=flat-square" alt="License GPL-3.0" /></a>
     <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-1F2937?style=flat-square" alt="Android 8.0+" />
-    <a href="https://github.com/Chips07/ReChord/actions/workflows/preview-apk.yml"><img src="https://img.shields.io/badge/Preview-Develop%20APK-374151?style=flat-square" alt="Develop Preview APK" /></a>
   </p>
   <p>
-    <a href="#highlights">Highlights</a> · <a href="#download">Download</a> · <a href="#credits">Credits</a> · <a href="#license">License</a> · <a href="#build-from-source">Build</a> · <a href="#support">Support</a>
+    <a href="#highlights">Highlights</a> · <a href="#download">Download</a> · <a href="#credits">Credits</a> · <a href="#license">License</a> · <a href="#build-from-source">Build</a>
   </p>
 </div>
 
@@ -68,12 +67,11 @@ Built on upstream **[BitChord](docs/UPSTREAM-SYNC-POLICY.md)** (YouTube Music, s
 
 ## Download
 
-Get signed APKs from [Releases](https://github.com/Chips07/ReChord/releases) or testing builds from [Develop Preview](https://github.com/Chips07/ReChord/actions/workflows/preview-apk.yml).
+Get signed APKs from [Releases](https://github.com/Chips07/ReChord/releases).
 
 | Build | Package | Notes |
 | --- | --- | --- |
 | **Release** (`prodRelease`) | `com.music.rechord` | Signed production builds for daily listening |
-| **Preview** (`devRelease`) | `com.rechord.preview` | Testing builds; installs side-by-side with Release |
 
 Each [release](https://github.com/Chips07/ReChord/releases/latest) also carries the other platforms:
 
@@ -111,9 +109,3 @@ Licensed as a whole under **GNU General Public License v3.0 (GPL-3.0)** — see 
 - **Copyleft:** Free to use, study, share, and modify under GPL-3.0 while preserving credits, marking changes, and sharing Corresponding Source under GPL-3.0.
 - **No Warranty:** Provided **"as is"**, without warranty of any kind.
 - **Independence:** Not affiliated with YouTube, Google, Spotify, Apple, Qobuz, or any music service. Hosts no copyrighted media; users are responsible for local laws and service terms.
-
-## Support
-
-ReChord is free and open-source forever — please also consider starring or supporting upstream **[BitChord](https://github.com/kushagrasinghx/BitChord#support)**. To support ReChord's ongoing updates and test hardware:
-
-<a href="https://buymeacoffee.com/dabestakoh"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20ReChord-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000000" alt="Buy Me a Coffee" /></a>
