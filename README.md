@@ -1,118 +1,107 @@
 <div align="center">
-  <img src="docs/screenshots/rechord-banner.jpg" alt="ReChord" width="880" />
+  <img src="docs/screenshots/rechord-banner.svg" alt="ReChord — one open-source music player for Android, Windows, macOS and iOS" width="880" />
   <p>
-    <a href="https://github.com/Chips07/ReChord/releases"><img src="https://img.shields.io/github/v/release/Chips07/ReChord?style=flat-square&color=8B5CF6" alt="Latest Release" /></a>
+    <a href="https://github.com/Chips07/ReChord/releases/latest"><img src="https://img.shields.io/github/v/release/Chips07/ReChord?style=flat-square&color=8B5CF6&label=release" alt="Latest release" /></a>
+    <a href="https://github.com/Chips07/ReChord/releases"><img src="https://img.shields.io/github/downloads/Chips07/ReChord/total?style=flat-square&color=D946EF" alt="Downloads" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-F43F5E?style=flat-square" alt="License GPL-3.0" /></a>
-    <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-1F2937?style=flat-square" alt="Android 8.0+" />
+    <img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20iOS-1F2937?style=flat-square" alt="Android, Windows, macOS, iOS" />
   </p>
+  <p><b>Stream YouTube Music, play your hi-res library, and take the same player everywhere.</b><br/>
+  Free, open source, no ads, no account required.</p>
   <p>
-    <a href="#highlights">Highlights</a> · <a href="#download">Download</a> · <a href="#credits">Credits</a> · <a href="#license">License</a> · <a href="#build-from-source">Build</a>
+    <a href="#download">Download</a> · <a href="#screenshots">Screenshots</a> · <a href="#features">Features</a> · <a href="#build-from-source">Build</a> · <a href="#credits">Credits</a>
   </p>
 </div>
 
-> [!IMPORTANT]
-> **Built on [BitChord](https://github.com/kushagrasinghx/BitChord).** ReChord is a free, open-source fork of **BitChord** by [**Kushagra Singh (`@kushagrasinghx`)**](https://github.com/kushagrasinghx) and [contributors](MAINTAINERS.md). BitChord is the foundation of everything in ReChord; all core architecture and original credit belong to the upstream creator and contributors. Maintained in 2026 by [@dabestakoh](https://github.com/dabestakoh) with audiophile audio, local Hi-Res tools, Now Playing skins, and DAP/car layouts.
+## Download
+
+Every release is built by GitHub Actions from this repository and ships all four platforms together.
+
+| Platform | Get it | Requirements |
+| --- | --- | --- |
+| **Android** | [`ReChord-v<version>.apk`](https://github.com/Chips07/ReChord/releases/latest) (or the build for your ABI) | Android 8.0+ |
+| **Windows** | [`ReChord-<version>-windows-x64-setup.exe`](https://github.com/Chips07/ReChord/releases/latest) | Windows 10/11 x64 · no admin rights |
+| **macOS** | [`ReChord-<version>-macos-arm64.dmg`](https://github.com/Chips07/ReChord/releases/latest) | Apple silicon · signed & notarised |
+| **iOS** | [`ReChord-<version>-ios-unsigned.ipa`](https://github.com/Chips07/ReChord/releases/latest) | iOS 17.2+ · sideload with AltStore, SideStore or Sideloadly |
+
+> [!NOTE]
+> Android is the most complete app. Windows and macOS share one desktop app, and iOS is an early preview. The Windows installer is not code-signed yet, so SmartScreen may ask before it runs; see the [code signing policy](CODE_SIGNING_POLICY.md).
 
 ## Screenshots
 
-### Android
-
 <table width="100%">
-  <tr><th align="center" width="33%">Home</th><th align="center" width="33%">Now Playing (Vinyl skin)</th><th align="center" width="33%">Settings</th></tr>
+  <tr><th align="center">Android</th><th align="center">iOS</th><th align="center" colspan="2">Windows · macOS</th></tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/android-home.jpg" alt="ReChord for Android Home" width="220" /></td>
-    <td align="center"><img src="docs/screenshots/android-now-playing.jpg" alt="ReChord for Android Now Playing, Vinyl skin" width="220" /></td>
-    <td align="center"><img src="docs/screenshots/android-settings.jpg" alt="ReChord for Android Settings" width="220" /></td>
+    <td align="center" width="20%"><img src="docs/screenshots/android-now-playing.jpg" alt="ReChord for Android, Now Playing with the Vinyl skin" /></td>
+    <td align="center" width="20%"><img src="docs/screenshots/ios-now-playing.jpg" alt="ReChord for iOS, Now Playing" /></td>
+    <td align="center" width="30%"><img src="docs/screenshots/windows-now-playing.jpg" alt="ReChord for Windows, Now Playing" /></td>
+    <td align="center" width="30%"><img src="docs/screenshots/macos-now-playing.jpg" alt="ReChord for macOS, Now Playing with the queue" /></td>
   </tr>
 </table>
 
-<sub>Vinyl skin concept inspired by <a href="https://github.com/realidkroo/Mochy-Music">Mochy Music</a> by <a href="https://github.com/realidkroo">@realidkroo</a>.</sub>
+<details>
+<summary>More screenshots — Home and Settings on every platform</summary>
 
-### Windows
-
-<table width="100%">
-  <tr><th align="center" width="33%">Home</th><th align="center" width="33%">Now Playing</th><th align="center" width="33%">Settings</th></tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/windows-home.jpg" alt="ReChord for Windows Home" width="300" /></td>
-    <td align="center"><img src="docs/screenshots/windows-now-playing.jpg" alt="ReChord for Windows Now Playing" width="300" /></td>
-    <td align="center"><img src="docs/screenshots/windows-settings.jpg" alt="ReChord for Windows Settings" width="300" /></td>
-  </tr>
-</table>
-
-### macOS
-
-<table width="100%">
-  <tr><th align="center" width="33%">Home</th><th align="center" width="33%">Now Playing</th><th align="center" width="33%">Settings</th></tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/macos-home.jpg" alt="ReChord for macOS Home" width="300" /></td>
-    <td align="center"><img src="docs/screenshots/macos-now-playing.jpg" alt="ReChord for macOS Now Playing" width="300" /></td>
-    <td align="center"><img src="docs/screenshots/macos-settings.jpg" alt="ReChord for macOS Settings" width="300" /></td>
-  </tr>
-</table>
-
-### iOS
-
-<table width="100%">
-  <tr><th align="center" width="33%">Home</th><th align="center" width="33%">Now Playing</th><th align="center" width="33%">Settings</th></tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/ios-home.jpg" alt="ReChord for iOS Home" width="220" /></td>
-    <td align="center"><img src="docs/screenshots/ios-now-playing.jpg" alt="ReChord for iOS Now Playing" width="220" /></td>
-    <td align="center"><img src="docs/screenshots/ios-settings.jpg" alt="ReChord for iOS Settings" width="220" /></td>
-  </tr>
-</table>
-
-## Highlights
-
-Built on upstream **[BitChord](docs/UPSTREAM-SYNC-POLICY.md)** (YouTube Music, synced lyrics, AutoMix, Listen Together, open add-ons), ReChord adds:
-
-- **Bit-Perfect & USB DAC Audio** — Direct USB (`libusb`) up to 32-bit/384 kHz, DAP hi-res PCM, gapless rate switching, 12-band EQ, ReplayGain, and live Fidelity Score.
-- **Now Playing Skins** — **Default**, **Vinyl** (16 finishes + tonearm), and **Poster** (word-by-word lyrics + rim visualizer), plus audio-first music videos.
-- **Local Hi-Res & Downloads** — Multi-folder indexing (internal/SD/USB), `.cue` splitting, `.m3u8`/`.pls` playlists, tag editing, and custom download templates.
-- **Lyrics & Discovery** — Auto-romanization, unlocked lyrics share cards & videos, per-song offset & Auto-Sync, and Familiar / Discovery Autoplay.
-- **Smooth Everywhere** — Adaptive phone, tablet, DAP, and car layouts with fast cold startup and shared shimmer skeletons.
-- **Free & Open** — No ads, no paywalls, and local cross-fork backups.
-
-## Download
-
-Get signed APKs from [Releases](https://github.com/Chips07/ReChord/releases).
-
-| Build | Package | Notes |
+| | Home | Settings |
 | --- | --- | --- |
-| **Release** (`prodRelease`) | `com.music.rechord` | Signed production builds for daily listening |
+| **Android** | <img src="docs/screenshots/android-home.jpg" alt="Android Home" width="220" /> | <img src="docs/screenshots/android-settings.jpg" alt="Android Settings" width="220" /> |
+| **iOS** | <img src="docs/screenshots/ios-home.jpg" alt="iOS Home" width="220" /> | <img src="docs/screenshots/ios-settings.jpg" alt="iOS Settings" width="220" /> |
+| **Windows** | <img src="docs/screenshots/windows-home.jpg" alt="Windows Home" width="380" /> | <img src="docs/screenshots/windows-settings.jpg" alt="Windows Settings" width="380" /> |
+| **macOS** | <img src="docs/screenshots/macos-home.jpg" alt="macOS Home" width="380" /> | <img src="docs/screenshots/macos-settings.jpg" alt="macOS Settings" width="380" /> |
 
-Each [release](https://github.com/Chips07/ReChord/releases/latest) also carries the other platforms:
+</details>
 
-| Platform | File | Notes |
-| --- | --- | --- |
-| **Windows** (x64) | `ReChord-<version>-windows-x64-setup.exe` | Per-user installer, no admin rights; uninstall from Settings → Apps |
-| **macOS** (Apple silicon) | `ReChord-<version>-macos-arm64.dmg` | Developer ID signed and notarised; see [DESKTOP.md](DESKTOP.md) |
-| **iOS** | `ReChord-<version>-ios-unsigned.ipa` | Unsigned, for sideloading with AltStore, SideStore or Sideloadly |
+## Features
 
-Every build is made by GitHub Actions from this repository, where complete **Corresponding Source** is freely available under **GNU GPL-3.0**.
+**Listen**
+- YouTube Music's full catalogue, radio and mixes, with or without signing in, plus JioSaavn as a 320 kbps source.
+- Synced, word-by-word lyrics with translation and romanization.
+- Listen Together: share a code and play the same music in sync.
+- Discord status, Last.fm and ListenBrainz scrobbling.
 
-**Code signing policy:** see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md). The Windows installer is unsigned for now, so SmartScreen may warn before it runs.
+**Sound**
+- Bit-perfect output to USB DACs on Android (up to 32-bit / 384 kHz) and exclusive, bit-perfect output on macOS.
+- Lossless where the source allows it, a live Fidelity Score, equalizer, ReplayGain, crossfade and Automix.
+
+**Your library**
+- Local music from internal storage, SD cards and USB drives: `.cue` splitting, `.m3u8`/`.pls` playlists and tag editing.
+- Downloads for offline listening, with quality you choose.
+
+**Look**
+- Now Playing skins on Android: Default, Vinyl and Poster.
+- Liquid Glass surfaces, artwork-tinted colours, and layouts for phones, tablets, DAPs and car screens.
 
 ## Build from Source
 
-Requires Android Studio, Android SDK, NDK 27, and JDK 17 ([CONTRIBUTING.md](CONTRIBUTING.md) · [RECHORD-STANDARDS.md](docs/RECHORD-STANDARDS.md)).
-
 ```bash
-./gradlew :app:assembleDevDebug      # Preview debug build
-./gradlew :app:assembleProdRelease   # Signed release build (needs keystore.properties)
+# Android (Android SDK, NDK 27, JDK 17)
+./gradlew :app:assembleDevDebug
+
+# Desktop (JDK 21; cmake, Ninja and a C++ compiler enable Automix)
+./gradlew :desktopApp:run
+./gradlew :desktopApp:packageExe     # Windows installer
+./gradlew :desktopApp:packageDmg     # macOS disk image
+
+# iOS (Xcode, JDK 21)
+xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
 ```
+
+More detail: [DESKTOP.md](DESKTOP.md) · [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
-- **[BitChord](https://github.com/kushagrasinghx/BitChord)** by **[Kushagra Singh (`@kushagrasinghx`)](https://github.com/kushagrasinghx)** and [contributors](MAINTAINERS.md) *(GPL-3.0)* — **Code foundation of ReChord** (core architecture, playback, lyrics, AutoMix, Listen Together, and upstream releases).
-- **[Mochy Music](https://github.com/realidkroo/Mochy-Music)** by **[@realidkroo](https://github.com/realidkroo)** *(GPL-3.0)* — **Original design inspiration** for the **Vinyl (black)** and **Poster** skin concepts. ReChord keeps full credit intact and stays free with no paywalls.
-- **[Auris](https://github.com/OreoMuncher45/Auris)** by **[@OreoMuncher45](https://github.com/OreoMuncher45)** *(GPL-3.0)* — **Behavioral inspiration & adapted components** for the **Audio Fidelity UI & score**, **skeleton loading**, and **startup optimization**.
-- **Third-Party Components** — Full third-party copyrights and licenses live in **[NOTICE](NOTICE)**.
+ReChord stands on the work of others, and keeps their credit intact:
+
+- **[BitChord](https://github.com/kushagrasinghx/BitChord)** by [Kushagra Singh](https://github.com/kushagrasinghx) and [contributors](MAINTAINERS.md) — the code foundation: architecture, playback, lyrics, Automix and Listen Together.
+- **[ReChord](https://github.com/dabestakoh/ReChord)** by [@dabestakoh](https://github.com/dabestakoh) — the original ReChord fork: hi-res audio, Now Playing skins and DAP/car layouts.
+- **[Mochy Music](https://github.com/realidkroo/Mochy-Music)** by [@realidkroo](https://github.com/realidkroo) — design inspiration for the Vinyl and Poster skins.
+- **[Auris](https://github.com/OreoMuncher45/Auris)** by [@OreoMuncher45](https://github.com/OreoMuncher45) — inspiration and adapted components for the Fidelity Score, skeleton loading and startup.
+- Third-party components and their licenses are listed in [NOTICE](NOTICE).
 
 ## License
 
-Licensed as a whole under **GNU General Public License v3.0 (GPL-3.0)** — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+ReChord is free software under the **[GNU GPL-3.0](LICENSE)**. It is a modified version of BitChord (© Kushagra Singh & contributors), with changes © 2026 [@dabestakoh](https://github.com/dabestakoh), [@Chips07](https://github.com/Chips07) and contributors. You may use, study, share and modify it under the same license, keeping these credits.
 
-- **Derivative Work:** Modified from [BitChord](https://github.com/kushagrasinghx/BitChord) (© BitChord / Kushagra Singh & contributors); ReChord changes © 2026 [@dabestakoh](https://github.com/dabestakoh) & contributors.
-- **Copyleft:** Free to use, study, share, and modify under GPL-3.0 while preserving credits, marking changes, and sharing Corresponding Source under GPL-3.0.
-- **No Warranty:** Provided **"as is"**, without warranty of any kind.
-- **Independence:** Not affiliated with YouTube, Google, Spotify, Apple, Qobuz, or any music service. Hosts no copyrighted media; users are responsible for local laws and service terms.
+ReChord is not affiliated with YouTube, Google, JioSaavn, Apple or any music service, and hosts no media. Provided as is, without warranty.
+
+<div align="center"><sub>Maintained by <a href="https://github.com/Chips07">@Chips07</a></sub></div>
