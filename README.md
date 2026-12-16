@@ -18,43 +18,15 @@
 ### Android
 
 <table width="100%">
-  <tr><th align="center" width="33%">Default</th><th align="center" width="33%">Vinyl</th><th align="center" width="33%">Poster</th></tr>
+  <tr><th align="center" width="33%">Home</th><th align="center" width="33%">Now Playing (Vinyl skin)</th><th align="center" width="33%">Settings</th></tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/now-playing-default.jpg" alt="Now Playing Default skin" width="220" /></td>
-    <td align="center"><img src="docs/screenshots/now-playing-vinyl.jpg" alt="Now Playing Vinyl skin" width="220" /></td>
-    <td align="center"><img src="docs/screenshots/now-playing-poster.jpg" alt="Now Playing Poster skin" width="220" /></td>
+    <td align="center"><img src="docs/screenshots/android-home.jpg" alt="ReChord for Android Home" width="220" /></td>
+    <td align="center"><img src="docs/screenshots/android-now-playing.jpg" alt="ReChord for Android Now Playing, Vinyl skin" width="220" /></td>
+    <td align="center"><img src="docs/screenshots/android-settings.jpg" alt="ReChord for Android Settings" width="220" /></td>
   </tr>
 </table>
 
-<sub>Vinyl (black) and Poster skin concepts inspired by <a href="https://github.com/realidkroo/Mochy-Music">Mochy Music</a> by <a href="https://github.com/realidkroo">@realidkroo</a>.</sub>
-
-<details>
-<summary>More screenshots — Landscape, Home, Vinyl Studio &amp; Audio Pipeline</summary>
-
-<table width="100%">
-  <tr><th align="center" width="33%">Landscape Default</th><th align="center" width="33%">Landscape Vinyl</th><th align="center" width="33%">Landscape Poster</th></tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/landscape-default.jpg" alt="Now Playing Default Landscape" width="260" /></td>
-    <td align="center"><img src="docs/screenshots/landscape-vinyl.jpg" alt="Now Playing Vinyl Landscape" width="260" /></td>
-    <td align="center"><img src="docs/screenshots/landscape-poster.jpg" alt="Now Playing Poster Landscape" width="260" /></td>
-  </tr>
-  <tr><th align="center">Home</th><th align="center">Queue (Familiar / Discovery)</th><th align="center">Vinyl Studio</th></tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/home.jpg" alt="ReChord Home screen" width="220" /></td>
-    <td align="center"><img src="docs/screenshots/queue-autoplay.jpg" alt="Queue with Familiar and Discovery Autoplay" width="220" /></td>
-    <td align="center"><img src="docs/screenshots/vinyl-studio.jpg" alt="Vinyl Studio 16 finishes" width="220" /></td>
-  </tr>
-  <tr><th align="center">Fidelity Score</th><th align="center">USB DAC Pipeline</th><th align="center">Local Music</th></tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/audio-pipeline-fidelity.jpg" alt="Audio Pipeline Fidelity Score" width="220" /></td>
-    <td align="center"><img src="docs/screenshots/audio-pipeline-dac.jpg" alt="Audio Pipeline USB DAC Output" width="220" /></td>
-    <td align="center"><img src="docs/screenshots/local-music.jpg" alt="Local Music Hi-Res library" width="220" /></td>
-  </tr>
-</table>
-
-<sub>Audio Fidelity UI &amp; score inspired by <a href="https://github.com/OreoMuncher45/Auris">Auris</a> by <a href="https://github.com/OreoMuncher45">@OreoMuncher45</a>.</sub>
-
-</details>
+<sub>Vinyl skin concept inspired by <a href="https://github.com/realidkroo/Mochy-Music">Mochy Music</a> by <a href="https://github.com/realidkroo">@realidkroo</a>.</sub>
 
 ### Windows
 
