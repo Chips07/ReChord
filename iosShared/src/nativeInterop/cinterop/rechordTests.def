@@ -1,0 +1,5 @@
+# Test-only entry points of the native/ios wrapper (built with RECHORD_TESTS into
+# librechordnative-tests.a, which only the test binaries link).
+headers = rechord_tests.h
+headerFilter = rechord_tests.h
+package = com.music.bitchord.ios.rechordtests

@@ -1,0 +1,79 @@
+name: Desktop Windows Release
+
+# Builds the Windows installer and attaches it to the release as ReChord-<version>-windows-x64-setup.exe,
+# the name DesktopUpdateChecker looks for. Without a tag it only builds and keeps the installer as a run
+# artifact. Unsigned for now; see CODE_SIGNING_POLICY.md.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach the installer to (empty = build only)
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-windows-release-${{ github.event.release.tag_name || inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  exe:
+    name: Installer · x64
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+      LISTEN_TOGETHER_SERVER: ${{ secrets.LISTEN_TOGETHER_SERVER }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG || github.ref }}
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      # The Automix analyser and the window frame are built with cmake, Ninja and MinGW g++. The runner
+      # has cmake and MinGW; Ninja is added here. Without them the build still succeeds, minus both.
+      - name: Ninja and MinGW on PATH
+        run: |
+          choco install ninja -y --no-progress
+          echo "C:/mingw64/bin" >> "$GITHUB_PATH"
+
+      - name: Build the installer
+        run: ./gradlew :desktopApp:packageExe --console=plain ${TAG:+"-Pbitchord.version=$TAG"}
+
+      - name: Name it
+        run: |
+          set -euo pipefail
+          exe=$(ls desktopApp/build/compose/binaries/main/exe/*.exe)
+          if [ -n "$TAG" ]; then name="ReChord-${TAG#v}-windows-x64-setup.exe"; else name="$(basename "$exe" .exe)-windows-x64-setup.exe"; fi
+          mkdir -p release-assets
+          mv "$exe" "release-assets/$name"
+          echo "EXE=release-assets/$name" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rechord-windows-x64-setup
+          path: ${{ env.EXE }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Attach to the release
+        if: env.TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "$EXE" --clobber --repo "$GITHUB_REPOSITORY"

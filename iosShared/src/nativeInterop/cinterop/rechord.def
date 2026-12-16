@@ -1,0 +1,6 @@
+# The C wrapper in native/ios (FFmpeg decoding). Headers only: the library,
+# build/ios-native/<sdk>/librechordnative.a, is linked by Xcode for the app and
+# by linkerOpts in iosShared/build.gradle.kts for test binaries.
+headers = rechord_native.h
+headerFilter = rechord_native.h
+package = com.music.bitchord.ios.rechord

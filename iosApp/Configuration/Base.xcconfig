@@ -1,0 +1,5 @@
+// Tracked defaults. Team ID, Apple ID and a personal bundle prefix go in the
+// gitignored Local.xcconfig next to this file, which overrides these.
+DEVELOPMENT_TEAM =
+PRODUCT_BUNDLE_IDENTIFIER = com.rechord.ios
+#include? "Local.xcconfig"
