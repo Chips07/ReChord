@@ -1896,6 +1896,4 @@
     <string name="local_switch_to_hub">Passer au menu</string>
     <string name="detail_mesh_background">Arrière-plan maillage de pochette</string>
     <string name="detail_mesh_background_subtitle">Utiliser le maillage multicolore du lecteur derrière les pages d\'album et d\'artiste</string>
-    <string name="support_developer">Soutenir le développeur</string>
-    <string name="support_developer_subtitle">Offrir un café</string>
 </resources>

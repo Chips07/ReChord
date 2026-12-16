@@ -1834,6 +1834,4 @@
     <string name="local_switch_to_hub">Passa al menu</string>
     <string name="detail_mesh_background">Sfondo mesh copertina</string>
     <string name="detail_mesh_background_subtitle">Usa la mesh multicolore del lettore dietro le pagine di album e artisti</string>
-    <string name="support_developer">Supporta lo sviluppatore</string>
-    <string name="support_developer_subtitle">Offrimi un caffè</string>
 </resources>

@@ -1862,6 +1862,4 @@
     <string name="local_switch_to_hub">Beralih ke Menu</string>
     <string name="detail_mesh_background">Latar jaring sampul</string>
     <string name="detail_mesh_background_subtitle">Gunakan jaring warna sampul dari Sedang Diputar di belakang halaman album dan artis</string>
-    <string name="support_developer">Dukung pengembang</string>
-    <string name="support_developer_subtitle">Traktir saya kopi</string>
 </resources>

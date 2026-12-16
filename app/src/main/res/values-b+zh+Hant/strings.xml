@@ -1857,6 +1857,4 @@
     <string name="local_switch_to_hub">切換至選單</string>
     <string name="detail_mesh_background">封面漸層背景</string>
     <string name="detail_mesh_background_subtitle">在專輯與藝人頁面使用與播放介面相同的多色封面網格背景</string>
-    <string name="support_developer">支持開發者</string>
-    <string name="support_developer_subtitle">請我喝杯咖啡</string>
 </resources>

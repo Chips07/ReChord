@@ -1852,6 +1852,4 @@
     <string name="local_switch_to_hub">Menüye geç</string>
     <string name="detail_mesh_background">Kapak ağ arka planı</string>
     <string name="detail_mesh_background_subtitle">Albüm ve sanatçı sayfalarının arkasında Şimdi Çalınıyor\'un çok renkli kapak ağını kullan</string>
-    <string name="support_developer">Geliştiriciyi destekle</string>
-    <string name="support_developer_subtitle">Bana bir kahve ısmarla</string>
 </resources>

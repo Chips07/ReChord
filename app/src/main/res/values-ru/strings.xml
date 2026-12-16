@@ -1947,6 +1947,4 @@
     <string name="local_switch_to_hub">Переключить на меню</string>
     <string name="detail_mesh_background">Фон сетки обложки</string>
     <string name="detail_mesh_background_subtitle">Использовать многоцветную сетку обложки плеера на страницах альбомов и исполнителей</string>
-    <string name="support_developer">Поддержать разработчика</string>
-    <string name="support_developer_subtitle">Угостить кофе</string>
 </resources>

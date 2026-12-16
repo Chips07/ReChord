@@ -1742,6 +1742,4 @@
     <string name="local_switch_to_hub">메뉴 보기로 전환</string>
     <string name="detail_mesh_background">아트워크 메시 배경</string>
     <string name="detail_mesh_background_subtitle">앨범 및 아티스트 페이지 뒤에 지금 재생 중의 다색 아트워크 메시 사용</string>
-    <string name="support_developer">개발자 후원</string>
-    <string name="support_developer_subtitle">커피 한 잔 사주기</string>
 </resources>

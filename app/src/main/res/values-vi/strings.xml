@@ -1802,6 +1802,4 @@
     <string name="local_switch_to_hub">Chuyển sang menu</string>
     <string name="detail_mesh_background">Nền lưới ảnh bìa</string>
     <string name="detail_mesh_background_subtitle">Dùng lưới ảnh bìa đa sắc của màn hình Đang phát làm nền trang album và nghệ sĩ</string>
-    <string name="support_developer">Ủng hộ nhà phát triển</string>
-    <string name="support_developer_subtitle">Mời tôi một ly cà phê</string>
 </resources>

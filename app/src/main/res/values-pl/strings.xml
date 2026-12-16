@@ -1953,6 +1953,4 @@
     <string name="local_switch_to_hub">Przełącz na menu</string>
     <string name="detail_mesh_background">Tło siatki okładki</string>
     <string name="detail_mesh_background_subtitle">Użyj wielokolorowej siatki okładki z odtwarzacza w tle stron albumów i wykonawców</string>
-    <string name="support_developer">Wesprzyj twórcę</string>
-    <string name="support_developer_subtitle">Postaw mi kawę</string>
 </resources>

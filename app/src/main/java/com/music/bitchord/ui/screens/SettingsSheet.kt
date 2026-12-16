@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -589,7 +588,6 @@ fun SettingsScreen(
                     }
                 }
             }
-            SupportDeveloperGroup(search)
         }
 
         // Its own group rather than rows bolted onto the two above, because a
@@ -3913,24 +3911,6 @@ private fun SettingsCategoryList(localOnly: Boolean = false, onOpen: (SettingsCa
                 icon = category.icon,
                 title = stringResource(category.title),
                 onClick = { onOpen(category) },
-            )
-        }
-    }
-}
-
-private const val SUPPORT_DEVELOPER_URL = "https://buymeacoffee.com/dabestakoh"
-
-@Composable
-private fun SupportDeveloperGroup(search: SettingsSearch) {
-    val uriHandler = LocalUriHandler.current
-    SearchableSettingsGroup(search) {
-        val title = stringResource(R.string.support_developer)
-        row(title, "support", "developer", "coffee", "buy me a coffee", "donate", "tip") {
-            SettingsRow(
-                icon = SfIcons.Heart,
-                title = title,
-                subtitle = stringResource(R.string.support_developer_subtitle),
-                onClick = { runCatching { uriHandler.openUri(SUPPORT_DEVELOPER_URL) } },
             )
         }
     }

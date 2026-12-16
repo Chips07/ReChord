@@ -1770,6 +1770,4 @@
     <string name="local_switch_to_hub">Switch to Menu</string>
     <string name="detail_mesh_background">Artwork mesh background</string>
     <string name="detail_mesh_background_subtitle">Use Now Playing\'s multi-color artwork mesh behind album and artist pages</string>
-    <string name="support_developer">Support the developer</string>
-    <string name="support_developer_subtitle">Buy me a coffee</string>
 </resources>

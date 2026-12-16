@@ -1900,6 +1900,4 @@
     <string name="local_switch_to_hub">Alternar para menu</string>
     <string name="detail_mesh_background">Fundo em malha da capa</string>
     <string name="detail_mesh_background_subtitle">Usar a malha multicolorida do player atrás das páginas de álbuns e artistas</string>
-    <string name="support_developer">Apoiar o desenvolvedor</string>
-    <string name="support_developer_subtitle">Pague um café</string>
 </resources>

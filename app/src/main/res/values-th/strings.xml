@@ -1868,6 +1868,4 @@
     <string name="local_switch_to_hub">สลับไปมุมมองเมนู</string>
     <string name="detail_mesh_background">พื้นหลังเมชปกอัลบั้ม</string>
     <string name="detail_mesh_background_subtitle">ใช้พื้นหลังเมชหลากสีจากหน้ากำลังเล่นด้านหลังหน้าอัลบั้มและศิลปิน</string>
-    <string name="support_developer">สนับสนุนผู้พัฒนา</string>
-    <string name="support_developer_subtitle">เลี้ยงกาแฟสักแก้ว</string>
 </resources>
