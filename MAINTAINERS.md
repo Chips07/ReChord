@@ -4,7 +4,8 @@ ReChord is a community fork of [BitChord](https://github.com/kushagrasinghx/BitC
 
 | Maintainer | GitHub | Responsibilities |
 |---|---|---|
-| ReChord Maintainer | [@dabestakoh](https://github.com/dabestakoh) | ReChord fork maintenance, releases, and PR reviews |
+| ReChord Maintainer | [@Chips07](https://github.com/Chips07) | ReChord fork maintenance, releases, and PR reviews |
+| Former ReChord Maintainer | [@dabestakoh](https://github.com/dabestakoh) | Original ReChord fork |
 | Kushagra Singh | [@kushagrasinghx](https://github.com/kushagrasinghx) | Upstream BitChord creator, core architecture, and foundation |
 
 ## Responsibilities
@@ -18,6 +19,7 @@ This list is automatically generated from GitHub repository contributor data.
 <!-- BEGIN CONTRIBUTORS -->
 - [@kushagrasinghx](https://github.com/kushagrasinghx)
 - [@dabestakoh](https://github.com/dabestakoh)
+- [@Chips07](https://github.com/Chips07)
 - [@Galaxyyss](https://github.com/Galaxyyss)
 - [@KabirSinghBhatia](https://github.com/KabirSinghBhatia)
 - [@claude](https://github.com/claude)
