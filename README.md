@@ -67,6 +67,28 @@
   </tr>
 </table>
 
+### macOS
+
+<table width="100%">
+  <tr><th align="center" width="33%">Home</th><th align="center" width="33%">Now Playing</th><th align="center" width="33%">Settings</th></tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/macos-home.jpg" alt="ReChord for macOS Home" width="300" /></td>
+    <td align="center"><img src="docs/screenshots/macos-now-playing.jpg" alt="ReChord for macOS Now Playing" width="300" /></td>
+    <td align="center"><img src="docs/screenshots/macos-settings.jpg" alt="ReChord for macOS Settings" width="300" /></td>
+  </tr>
+</table>
+
+### iOS
+
+<table width="100%">
+  <tr><th align="center" width="33%">Home</th><th align="center" width="33%">Now Playing</th><th align="center" width="33%">Settings</th></tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/ios-home.jpg" alt="ReChord for iOS Home" width="220" /></td>
+    <td align="center"><img src="docs/screenshots/ios-now-playing.jpg" alt="ReChord for iOS Now Playing" width="220" /></td>
+    <td align="center"><img src="docs/screenshots/ios-settings.jpg" alt="ReChord for iOS Settings" width="220" /></td>
+  </tr>
+</table>
+
 ## Highlights
 
 Built on upstream **[BitChord](docs/UPSTREAM-SYNC-POLICY.md)** (YouTube Music, synced lyrics, AutoMix, Listen Together, open add-ons), ReChord adds:
