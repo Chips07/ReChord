@@ -71,7 +71,7 @@ Every release is built by GitHub Actions from this repository and ships all four
 - Downloads for offline listening, with quality you choose.
 
 **Look**
-- Now Playing skins on Android: Default, Vinyl and Poster.
+- Now Playing skins on Android and iOS: Default, Vinyl and Poster.
 - Liquid Glass surfaces, artwork-tinted colours, and layouts for phones, tablets, DAPs and car screens.
 
 ## Build from Source
