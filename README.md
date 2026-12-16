@@ -9,7 +9,7 @@
   <p><b>Stream YouTube Music, play your hi-res library, and take the same player everywhere.</b><br/>
   Free, open source, no ads, no account required.</p>
   <p>
-    <a href="#download">Download</a> · <a href="#screenshots">Screenshots</a> · <a href="#features">Features</a> · <a href="#build-from-source">Build</a> · <a href="#credits">Credits</a>
+    <a href="#download">Download</a> · <a href="#screenshots">Screenshots</a> · <a href="#features">Features</a> · <a href="#build-from-source">Build</a> · <a href="#support">Support</a> · <a href="#credits">Credits</a>
   </p>
 </div>
 
@@ -87,6 +87,10 @@ xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp -sdk iphoneos CODE_SI
 ```
 
 More detail: [DESKTOP.md](DESKTOP.md) · [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Support
+
+ReChord is free and stays free. If it earns a place on your devices, you can support its development on **[Sawerin](https://sawerin.id/chipsstudio)**.
 
 ## Credits
 
