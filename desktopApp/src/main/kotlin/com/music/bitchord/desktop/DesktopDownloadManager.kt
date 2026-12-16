@@ -1,10 +1,14 @@
 package com.music.bitchord.desktop
 
+import com.music.bitchord.data.lyrics.LyricLine
+import com.music.bitchord.data.lyrics.toEnhancedLrc
+import com.music.bitchord.data.lyrics.toLrc
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.artworkAt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.Job
 import java.util.concurrent.ConcurrentHashMap
 import java.net.URI
@@ -150,14 +154,14 @@ object DesktopDownloadManager {
                 ) { done, total -> onProgress(done, total) }
             }
             check(Files.size(temporary) > 0L) { "Download failed: nothing was sent" }
-            embedTags(temporary, extension, song)
+            embedTags(temporary, extension, song, lyricsFor(song, extension))
             Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING)
             return Result.success(song.copy(localUri = target.toUri().toString(), localPath = target.toString()))
         }
 
         fetchInChunks(stream.url, stream.headers, temporary, onProgress)
         check(Files.size(temporary) > 0L) { "Download failed: nothing was sent" }
-        embedTags(temporary, extension, song)
+        embedTags(temporary, extension, song, lyricsFor(song, extension))
         runCatching {
             Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
         }.getOrElse {
@@ -184,7 +188,7 @@ object DesktopDownloadManager {
      * left as it came. A tag or cover that cannot be had leaves the file untagged, never broken: the
      * writers hand back the input unchanged when they fail.
      */
-    private fun embedTags(file: Path, extension: String, song: Song) {
+    private fun embedTags(file: Path, extension: String, song: Song, lyrics: EmbeddedLyrics?) {
         if (extension !in TAGGABLE) return
         runCatching {
             val original = Files.readAllBytes(file)
@@ -194,17 +198,57 @@ object DesktopDownloadManager {
             val tagged = when (extension) {
                 "m4a" -> com.music.bitchord.download.Mp4Tagger.tag(
                     DesktopManifestDownload.Mp4.withSidx(original),
-                    song.title, song.artist, song.albumName, lyrics = null, cover = cover, coverIsPng = png,
+                    song.title, song.artist, song.albumName, lyrics = lyrics?.plain, cover = cover, coverIsPng = png,
+                    wordLyrics = lyrics?.wordTimed,
                 )
                 "flac" -> com.music.bitchord.download.FlacTagger.tag(
-                    original, song.title, song.artist, song.albumName, lyrics = null, cover = cover, coverMime = mime,
+                    original, song.title, song.artist, song.albumName, lyrics = lyrics?.plain, cover = cover, coverMime = mime,
+                    wordLyrics = lyrics?.wordTimed,
                 )
                 else -> com.music.bitchord.download.WebmTagger.tag(
-                    original, song.title, song.artist, song.albumName, lyrics = null, cover = cover, coverMime = mime,
+                    original, song.title, song.artist, song.albumName, lyrics = lyrics?.plain, cover = cover, coverMime = mime,
+                    wordLyrics = lyrics?.wordTimed,
                 )
             }
             if (tagged !== original) Files.write(file, tagged)
         }.onFailure { DesktopTrackLog.log("could not tag '${song.title}': ${it.message}") }
+    }
+
+    /** A track's lyrics as LRC: [plain] for every player, [wordTimed] (word stamps) for this app only. */
+    internal class EmbeddedLyrics(val plain: String, val wordTimed: String?)
+
+    /**
+     * The lyrics to write into [song]'s file, from the same lookup the player makes, so the
+     * Synced lyrics switch and the ticked sources govern downloads too. Null when lyrics are off,
+     * none were found, or the lookup failed: a download never fails over its lyrics.
+     */
+    // ponytail: looked up after the transfer, not alongside it; a track the player already showed
+    // is a cache hit, a cold one adds up to LYRICS_LOOKUP_MS. Start it with the transfer if that bites.
+    private suspend fun lyricsFor(song: Song, extension: String): EmbeddedLyrics? {
+        if (extension !in TAGGABLE) return null
+        val found = try {
+            withTimeoutOrNull(LYRICS_LOOKUP_MS) { DesktopLyricsClient.lookup(song).getOrNull() }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            DesktopTrackLog.log("no lyrics for '${song.title}': ${failure.message}")
+            null
+        } ?: return null
+        return embeddable(found.lines)
+    }
+
+    /**
+     * [lines] as the two LRC forms the taggers take, or null when there is nothing worth writing:
+     * no words at all (an instrumental comes back as blank stamped lines) or a response so large it
+     * can only be malformed.
+     */
+    internal fun embeddable(lines: List<LyricLine>): EmbeddedLyrics? {
+        if (lines.none { it.text.isNotBlank() }) return null
+        val plain = lines.toLrc().takeIf { it.isNotBlank() && it.length <= MAX_LRC_CHARS } ?: return null
+        val wordTimed = lines.takeIf { it.any(LyricLine::isWordSynced) }
+            ?.toEnhancedLrc()
+            ?.takeIf { it.isNotBlank() && it.length <= MAX_LRC_CHARS * 2 }
+        return EmbeddedLyrics(plain, wordTimed)
     }
 
     /** The track's artwork at up to [COVER_PX] square, as JPEG or PNG bytes; null when there is none. */
@@ -388,6 +432,9 @@ object DesktopDownloadManager {
 
     /** The phone's cap for embedded covers. */
     private const val COVER_PX = 1000
+    private const val LYRICS_LOOKUP_MS = 15_000L
+    /** The phone's LyricsTag cap: far above any real song's LRC, a guard against a malformed answer. */
+    private const val MAX_LRC_CHARS = 64_000
     private const val HTTP_RANGE_NOT_SATISFIABLE = 416
 
     /** Bounded like the player's reads, a little larger: well inside what Google serves in one go. */
