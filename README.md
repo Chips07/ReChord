@@ -15,6 +15,8 @@
 
 ## Screenshots
 
+### Android
+
 <table width="100%">
   <tr><th align="center" width="33%">Default</th><th align="center" width="33%">Vinyl</th><th align="center" width="33%">Poster</th></tr>
   <tr>
@@ -53,6 +55,17 @@
 <sub>Audio Fidelity UI &amp; score inspired by <a href="https://github.com/OreoMuncher45/Auris">Auris</a> by <a href="https://github.com/OreoMuncher45">@OreoMuncher45</a>.</sub>
 
 </details>
+
+### Windows
+
+<table width="100%">
+  <tr><th align="center" width="33%">Home</th><th align="center" width="33%">Now Playing</th><th align="center" width="33%">Settings</th></tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/windows-home.jpg" alt="ReChord for Windows Home" width="300" /></td>
+    <td align="center"><img src="docs/screenshots/windows-now-playing.jpg" alt="ReChord for Windows Now Playing" width="300" /></td>
+    <td align="center"><img src="docs/screenshots/windows-settings.jpg" alt="ReChord for Windows Settings" width="300" /></td>
+  </tr>
+</table>
 
 ## Highlights
 
