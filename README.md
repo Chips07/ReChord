@@ -75,9 +75,17 @@ Get signed APKs from [Releases](https://github.com/Chips07/ReChord/releases) or 
 | **Release** (`prodRelease`) | `com.music.rechord` | Signed production builds for daily listening |
 | **Preview** (`devRelease`) | `com.rechord.preview` | Testing builds; installs side-by-side with Release |
 
-**macOS (preview):** a desktop app runs from source on macOS; see [DESKTOP.md](DESKTOP.md). No packaged download yet.
+Each [release](https://github.com/Chips07/ReChord/releases/latest) also carries the other platforms:
 
-Every APK is built from this repository, where complete **Corresponding Source** is freely available under **GNU GPL-3.0**.
+| Platform | File | Notes |
+| --- | --- | --- |
+| **Windows** (x64) | `ReChord-<version>-windows-x64-setup.exe` | Per-user installer, no admin rights; uninstall from Settings → Apps |
+| **macOS** (Apple silicon) | `ReChord-<version>-macos-arm64.dmg` | Developer ID signed and notarised; see [DESKTOP.md](DESKTOP.md) |
+| **iOS** | `ReChord-<version>-ios-unsigned.ipa` | Unsigned, for sideloading with AltStore, SideStore or Sideloadly |
+
+Every build is made by GitHub Actions from this repository, where complete **Corresponding Source** is freely available under **GNU GPL-3.0**.
+
+**Code signing policy:** see [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md). The Windows installer is unsigned for now, so SmartScreen may warn before it runs.
 
 ## Build from Source
 
