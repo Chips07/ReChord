@@ -30,6 +30,50 @@ Every release is built by GitHub Actions from this repository and ships all four
 > [!IMPORTANT]
 > **Coming from another ReChord build?** These releases are signed with their own key, so Android refuses to install them over a ReChord from another source. Back up from Settings if you need to, uninstall the old app, then install this one.
 
+### Install
+
+<details>
+<summary><b>Android</b></summary>
+
+1. Download `ReChord-v<version>.apk` on your phone. If you know your device's ABI, the smaller `_arm64-v8a`, `_armeabi-v7a` or `_x86_64` build works too.
+2. Open the file. If Android asks, allow your browser or file manager to **install unknown apps**.
+3. Tap **Install**. Updates install the same way, over the top, and keep your data.
+
+</details>
+
+<details>
+<summary><b>Windows</b></summary>
+
+1. Download `ReChord-<version>-windows-x64-setup.exe` and run it.
+2. If SmartScreen shows *Windows protected your PC*, click **More info → Run anyway**. The installer is not code-signed yet.
+3. Follow the installer. It installs for your user only, so no admin rights are needed, and adds ReChord to the Start menu.
+
+</details>
+
+<details>
+<summary><b>macOS</b></summary>
+
+1. Download `ReChord-<version>-macos-arm64.dmg` (Apple silicon: M1 or newer).
+2. Open the disk image and drag **ReChord** into **Applications**.
+3. Launch it from Applications. The app is signed and notarised, so it opens without warnings.
+
+</details>
+
+<details>
+<summary><b>iOS (sideload)</b></summary>
+
+The iOS build is unsigned, so it cannot be installed directly. Sign it with your own Apple ID through a sideloading tool:
+
+1. Install [AltStore](https://altstore.io), [SideStore](https://sidestore.io) or [Sideloadly](https://sideloadly.io) and set it up with your Apple ID.
+2. Download `ReChord-<version>-ios-unsigned.ipa` and open it with that tool to install it on your iPhone or iPad.
+3. On the device, trust your Apple ID under **Settings → General → VPN & Device Management**, and turn on **Developer Mode** if iOS asks.
+
+With a free Apple ID the app expires after 7 days. Refresh it in the same tool to keep using it.
+
+</details>
+
+To verify a download, compare its SHA-256 hash with `SHA256SUMS.txt` on the release page.
+
 ## Screenshots
 
 <table width="100%">
