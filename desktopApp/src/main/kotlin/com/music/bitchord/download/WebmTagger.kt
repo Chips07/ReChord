@@ -57,8 +57,10 @@ object WebmTagger {
         /** The A2 form, under a name of this app's own — see [WORD_LYRICS_FIELD]. */
         wordLyrics: String? = null,
         albumArtist: String? = null,
+        /** The track's place in its album or playlist, 1-based; null leaves it out. */
+        trackNumber: Int? = null,
     ): ByteArray = runCatching {
-        insert(bytes, buildTail(title, artist, album, lyrics, cover, coverMime, wordLyrics, albumArtist))
+        insert(bytes, buildTail(title, artist, album, lyrics, cover, coverMime, wordLyrics, albumArtist, trackNumber))
     }.getOrDefault(bytes)
 
     private fun insert(bytes: ByteArray, tail: ByteArray): ByteArray {
@@ -103,6 +105,7 @@ object WebmTagger {
         coverMime: String,
         wordLyrics: String?,
         albumArtist: String?,
+        trackNumber: Int?,
     ): ByteArray {
         var out = ByteArray(0)
 
@@ -111,6 +114,8 @@ object WebmTagger {
         if (artist.isNotBlank()) simple += simpleTag("ARTIST", artist)
         if (!albumArtist.isNullOrBlank()) simple += simpleTag("ALBUM_ARTIST", albumArtist)
         if (!album.isNullOrBlank()) simple += simpleTag("ALBUM", album)
+        // Matroska's name for a track's number within its album; players read it as the track tag.
+        if (trackNumber != null && trackNumber > 0) simple += simpleTag("PART_NUMBER", trackNumber.toString())
         // `LYRICS` is Matroska's own name for the field, and `TagString` is a
         // UTF-8 element with an explicit length — so the LRC's newlines need no
         // escaping and there is no ceiling worth worrying about here.

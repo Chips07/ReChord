@@ -1211,12 +1211,25 @@ fun BitChordDesktopApp() {
         }
     }
 
-    /** Everything on a page, in the order it is listed. */
-    fun downloadAll(songs: List<Song>) {
+    /**
+     * Everything on a page, in the order it is listed, into that album's or playlist's own folder.
+     * Numbers follow the page, so a track already saved leaves its gap rather than renumbering the rest.
+     */
+    fun downloadAll(songs: List<Song>, from: DesktopCollection?) {
         val have = downloads.map(Song::videoId).toSet()
-        DesktopDownloadQueue.enqueueAll(
-            songs.filterNot { it.videoId in have || it.localPath != null || it.isUnresolvedSpotify },
-        )
+        val page = from?.takeIf { it.type == BrowseType.ALBUM || it.type == BrowseType.PLAYLIST }?.let {
+            DownloadPlace(
+                title = it.title,
+                playlist = it.type == BrowseType.PLAYLIST,
+                albumArtist = collectionCredit(it.subtitle).takeIf(String::isNotBlank),
+                trackNumber = 0,
+                trackCount = songs.size,
+            )
+        }
+        songs.forEachIndexed { index, song ->
+            if (song.videoId in have || song.localPath != null || song.isUnresolvedSpotify) return@forEachIndexed
+            DesktopDownloadQueue.enqueue(song, page?.copy(trackNumber = index + 1))
+        }
     }
 
     /** Keeps a station queued ahead of whatever is playing. */
@@ -4227,7 +4240,7 @@ fun BitChordDesktopApp() {
                             onShuffle = { songs ->
                                 playSongs(songs.shuffled(), 0, openedCollection?.let { collectionSource(it) })
                             },
-                            onDownloadAll = ::downloadAll,
+                            onDownloadAll = { songs -> downloadAll(songs, openedCollection) },
                             animatedCanvas = animatedCanvas,
                             onToggleLike = { song ->
                                 toggleLike(song)
@@ -7146,6 +7159,17 @@ private fun DesktopSourceEditorDialog(
     )
 }
 
+private fun subtitlePartsOf(subtitle: String): List<String> =
+    subtitle.split(" • ", " · ", " | ").map(String::trim).filter(String::isNotBlank)
+
+/** Who an album or playlist page credits, read off its subtitle past the type, year, length and count; empty when none. */
+internal fun collectionCredit(subtitle: String): String = subtitlePartsOf(subtitle).firstOrNull {
+    it.lowercase() !in setOf("album", "single", "ep", "playlist", "artist") &&
+        !it.matches(Regex("\\d{4}")) &&
+        !it.matches(Regex("\\d{1,2}:\\d{2}(?::\\d{2})?")) &&
+        !it.matches(Regex("[0-9,.]+\\s*(?:songs?|tracks?)", RegexOption.IGNORE_CASE))
+}.orEmpty()
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DesktopCollectionPage(
@@ -7185,16 +7209,8 @@ private fun DesktopCollectionPage(
         }
     }
     var moreOpen by remember(collection.browseId) { mutableStateOf(false) }
-    val subtitleParts = collection.subtitle
-        .split(" • ", " · ", " | ")
-        .map(String::trim)
-        .filter(String::isNotBlank)
-    val credit = subtitleParts.firstOrNull {
-        it.lowercase() !in setOf("album", "single", "ep", "playlist", "artist") &&
-            !it.matches(Regex("\\d{4}")) &&
-            !it.matches(Regex("\\d{1,2}:\\d{2}(?::\\d{2})?")) &&
-            !it.matches(Regex("[0-9,.]+\\s*(?:songs?|tracks?)", RegexOption.IGNORE_CASE))
-    }.orEmpty()
+    val subtitleParts = subtitlePartsOf(collection.subtitle)
+    val credit = collectionCredit(collection.subtitle)
     val typeLabel = when (collection.type) {
         BrowseType.ALBUM -> "Album"
         BrowseType.PLAYLIST -> "Playlist"

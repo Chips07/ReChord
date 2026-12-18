@@ -17,6 +17,21 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 
+/**
+ * The album or playlist page a track was downloaded from as part of the whole. It decides the folder
+ * the track lands in and its number; a track downloaded on its own has none.
+ */
+data class DownloadPlace(
+    val title: String,
+    val playlist: Boolean,
+    /** The album's credit, for its folder and tag; unused for a playlist. */
+    val albumArtist: String?,
+    /** 1-based position on the page. */
+    val trackNumber: Int,
+    /** How many tracks the page lists, so every number is padded to the same width. */
+    val trackCount: Int,
+)
+
 /** Downloads resolved audio into the user's own ReChord folder. */
 object DesktopDownloadManager {
     private val activeJobs = ConcurrentHashMap<String, Job>()
@@ -70,6 +85,7 @@ object DesktopDownloadManager {
     /** Keeps an interrupted transfer in place and resumes it when the user tries again. */
     suspend fun download(
         requested: Song,
+        place: DownloadPlace? = null,
         quality: String = DesktopPersistence().string("download_quality", "LOSSLESS"),
         onProgress: (downloaded: Long, total: Long?) -> Unit = { _, _ -> },
     ): Result<Song> {
@@ -79,10 +95,19 @@ object DesktopDownloadManager {
             require(requested.localPath == null) { "This track is already local" }
             // The record and the file's tags both want the album, which a home or queue row often
             // does not carry; the player fills it the same way.
-            val song = withAlbum(requested)
+            val song = withAlbum(requested).let { found ->
+                // A track of an album page is that album's: its number and credit go into the tags too.
+                if (place == null || place.playlist) found
+                else found.copy(
+                    albumName = found.albumName ?: place.title.takeIf(String::isNotBlank),
+                    trackNumber = place.trackNumber,
+                    localAlbumArtist = place.albumArtist ?: found.localAlbumArtist,
+                )
+            }
+            val parts = pathFor(song, place)
             val first = DesktopMusicSources.resolve(song, quality, forDownload = true).getOrThrow()
             try {
-                saveFrom(first, song, onProgress, fresh = false)
+                saveFrom(first, song, parts, onProgress, fresh = false)
             } catch (dropped: java.io.IOException) {
                 // A source that cannot finish the file (one served ranges of half what it promised and
                 // a size it never reached) gives way to the next one, from scratch: the partial file is
@@ -97,8 +122,8 @@ object DesktopDownloadManager {
                         "taking it from ${next.sourceId ?: "another source"} instead",
                 )
                 // The first source's partial file is of no use to anyone now.
-                runCatching { Files.deleteIfExists(filesFor(first, song).third) }
-                saveFrom(next, song, onProgress, fresh = true)
+                runCatching { Files.deleteIfExists(filesFor(first, parts).third) }
+                saveFrom(next, song, parts, onProgress, fresh = true)
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -109,18 +134,43 @@ object DesktopDownloadManager {
         }
     }
 
-    /** Where [stream] is saved for [song]: its extension, the finished file and the partial one. */
-    private fun filesFor(stream: DesktopStream, song: Song): Triple<String, Path, Path> {
-        val safeName = buildString {
-            append(song.artist)
-            append(" - ")
-            append(song.title)
-        }.replace(ILLEGAL_FILENAME, "_").trim().take(180).ifBlank { song.videoId }
+    /**
+     * The folders under [directory] that [song] is saved in, then its file name without extension:
+     * the phone's default layout. An album page's tracks go to `Album artist/Album/01 - Artist - Title`,
+     * a playlist's to `Playlists/Name/01 - Artist - Title`, a lone track whose album is known to
+     * `Artist/Album/Artist - Title`, and one with no album stays at the top as `Artist - Title`.
+     */
+    internal fun pathFor(song: Song, place: DownloadPlace?): List<String> {
+        val name = "${song.artist} - ${song.title}"
+        val lead = song.artists.firstOrNull()?.name?.takeIf(String::isNotBlank) ?: song.artist
+        val raw = if (place == null) {
+            listOfNotNull(song.albumName?.let { lead }, song.albumName, name)
+        } else {
+            val width = maxOf(2, place.trackCount.toString().length)
+            val file = "${place.trackNumber.toString().padStart(width, '0')} - $name"
+            listOf(if (place.playlist) "Playlists" else place.albumArtist ?: lead, place.title, file)
+        }
+        val folders = raw.dropLast(1).map { safeSegment(it, MAX_FOLDER_CHARS) }.filter(String::isNotEmpty)
+        return folders + safeSegment(raw.last(), MAX_STEM_CHARS).ifEmpty { song.videoId }
+    }
+
+    /**
+     * [raw] as one file or folder name: no separators or reserved characters, no trailing dot or
+     * space, and none of the device names Windows refuses (an artist called "Con").
+     */
+    private fun safeSegment(raw: String, max: Int): String =
+        raw.replace(ILLEGAL_FILENAME, "_").trim().take(max).trimEnd('.', ' ')
+            .let { if (WINDOWS_DEVICE_NAME.matches(it)) "${it}_" else it }
+
+    /** Where [stream] is saved at [parts]: its extension, the finished file and the partial one. */
+    private fun filesFor(stream: DesktopStream, parts: List<String>): Triple<String, Path, Path> {
+        val folder = parts.dropLast(1).fold(directory, Path::resolve)
+        val safeName = parts.last()
         // A manifest is an index of the audio, not the audio: fetched as a file it saved a few
         // KB of XML as `.flac`. Its segments are fMP4, so it can only become FLAC or M4A.
         val manifest = DesktopManifestDownload.isManifest(stream)
         val extension = stream.format.fileExtension().let { if (manifest && it != "flac") "m4a" else it }
-        return Triple(extension, directory.resolve("$safeName.$extension"), directory.resolve(".$safeName.$extension.part"))
+        return Triple(extension, folder.resolve("$safeName.$extension"), folder.resolve(".$safeName.$extension.part"))
     }
 
     /**
@@ -130,12 +180,13 @@ object DesktopDownloadManager {
     private suspend fun saveFrom(
         stream: DesktopStream,
         song: Song,
+        parts: List<String>,
         onProgress: (downloaded: Long, total: Long?) -> Unit,
         fresh: Boolean,
     ): Result<Song> {
-        Files.createDirectories(directory)
         val manifest = DesktopManifestDownload.isManifest(stream)
-        val (extension, target, temporary) = filesFor(stream, song)
+        val (extension, target, temporary) = filesFor(stream, parts)
+        Files.createDirectories(target.parent)
         if (Files.isRegularFile(target) && Files.size(target) > 0L) {
             return Result.success(song.copy(localUri = target.toUri().toString(), localPath = target.toString()))
         }
@@ -199,15 +250,15 @@ object DesktopDownloadManager {
                 "m4a" -> com.music.bitchord.download.Mp4Tagger.tag(
                     DesktopManifestDownload.Mp4.withSidx(original),
                     song.title, song.artist, song.albumName, lyrics = lyrics?.plain, cover = cover, coverIsPng = png,
-                    wordLyrics = lyrics?.wordTimed,
+                    wordLyrics = lyrics?.wordTimed, albumArtist = song.localAlbumArtist, trackNumber = song.trackNumber,
                 )
                 "flac" -> com.music.bitchord.download.FlacTagger.tag(
                     original, song.title, song.artist, song.albumName, lyrics = lyrics?.plain, cover = cover, coverMime = mime,
-                    wordLyrics = lyrics?.wordTimed,
+                    wordLyrics = lyrics?.wordTimed, albumArtist = song.localAlbumArtist, trackNumber = song.trackNumber,
                 )
                 else -> com.music.bitchord.download.WebmTagger.tag(
                     original, song.title, song.artist, song.albumName, lyrics = lyrics?.plain, cover = cover, coverMime = mime,
-                    wordLyrics = lyrics?.wordTimed,
+                    wordLyrics = lyrics?.wordTimed, albumArtist = song.localAlbumArtist, trackNumber = song.trackNumber,
                 )
             }
             if (tagged !== original) Files.write(file, tagged)
@@ -405,12 +456,25 @@ object DesktopDownloadManager {
      */
     fun verified(downloads: List<Song>): List<Song> = downloads.filter(::isSaved)
 
-    /** Deletes the file saved for [song]. Returns whether there was one to delete. */
+    /** Deletes the file saved for [song], and the album or playlist folders it leaves empty. Returns whether there was one to delete. */
     fun delete(song: Song): Boolean {
         val file = savedFile(song) ?: return false
-        return runCatching { Files.deleteIfExists(file) }
+        val deleted = runCatching { Files.deleteIfExists(file) }
             .onFailure { DesktopTrackLog.log("could not delete the download of '${song.title}': ${it.message}") }
             .getOrDefault(false)
+        if (deleted) removeEmptyFolders(file.parent, directory)
+        return deleted
+    }
+
+    /** Removes [from] and its parents while they are empty and inside [root], which itself stays. */
+    internal fun removeEmptyFolders(from: Path?, root: Path) {
+        val top = root.toAbsolutePath().normalize()
+        var folder = from?.toAbsolutePath()?.normalize()
+        // A folder with anything left in it refuses to go, which ends the walk.
+        while (folder != null && folder != top && folder.startsWith(top)) {
+            if (!runCatching { Files.deleteIfExists(folder) }.getOrDefault(false)) break
+            folder = folder.parent
+        }
     }
 
     private fun DesktopStreamFormat.fileExtension(): String {
@@ -446,5 +510,9 @@ object DesktopDownloadManager {
     private const val DOWNLOAD_USER_AGENT =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
             "(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
+    /** Folder and file name caps, kept well apart so a full path stays near Windows' 260 characters. */
+    private const val MAX_FOLDER_CHARS = 64
+    private const val MAX_STEM_CHARS = 160
+    private val WINDOWS_DEVICE_NAME = Regex("(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\\..*)?")
     private val ILLEGAL_FILENAME = Regex("[\\\\/:*?\"<>|\\u0000-\\u001F]")
 }
