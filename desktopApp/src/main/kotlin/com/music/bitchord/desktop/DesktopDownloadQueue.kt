@@ -31,6 +31,8 @@ data class DesktopDownloadItem(
     val state: DesktopDownloadState,
     /** The order it was asked for in, which is the order the queue reaches it in. */
     val sequence: Long,
+    /** The album or playlist it was asked for from, which decides its folder; null for a lone track. */
+    val place: DownloadPlace? = null,
 )
 
 /**
@@ -76,19 +78,18 @@ object DesktopDownloadQueue {
      * A second tap on a track already queued or running is a no-op rather than a second transfer:
      * the row it would produce is the same row.
      */
-    fun enqueue(song: Song) {
+    fun enqueue(song: Song, place: DownloadPlace? = null) {
         val id = song.videoId
         if (id.isBlank()) return
         val item = synchronized(lock) {
             if (id in pending || id in running) return
-            DesktopDownloadItem(song, DesktopDownloadState.Queued, sequence.incrementAndGet())
+            DesktopDownloadItem(song, DesktopDownloadState.Queued, sequence.incrementAndGet(), place)
                 .also { pending[id] = it }
         }
         _active.update { it + (id to item) }
         ensureWorkers()
     }
 
-    fun enqueueAll(songs: List<Song>) = songs.forEach(::enqueue)
 
     /**
      * Drops [videoId] from the queue, or stops it if it is one of the ones running.
@@ -121,9 +122,9 @@ object DesktopDownloadQueue {
 
     /** Puts a failed track back at the end of the queue. */
     fun retry(videoId: String) {
-        val song = _active.value[videoId]?.song ?: return
+        val item = _active.value[videoId] ?: return
         _active.update { it - videoId }
-        enqueue(song)
+        enqueue(item.song, item.place)
     }
 
     private fun ensureWorkers() {
@@ -144,7 +145,7 @@ object DesktopDownloadQueue {
                 onRunning(id, currentJob())
                 _active.update { it + (id to item.copy(state = DesktopDownloadState.Running(0f))) }
                 val result = runCatching {
-                    DesktopDownloadManager.download(item.song) { downloaded, total ->
+                    DesktopDownloadManager.download(item.song, item.place) { downloaded, total ->
                         val fraction = if (total != null && total > 0L) {
                             (downloaded.toDouble() / total).toFloat().coerceIn(0f, 1f)
                         } else {

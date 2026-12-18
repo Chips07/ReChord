@@ -56,6 +56,8 @@ object Mp4Tagger {
         /** The A2 form, kept beside [lyrics] rather than instead of it — see [freeformItem]. */
         wordLyrics: String? = null,
         albumArtist: String? = null,
+        /** The track's place in its album or playlist, 1-based; null leaves it out. */
+        trackNumber: Int? = null,
     ): ByteArray {
         val items = mutableListOf<ByteArray>()
         // © is iTunes's own "copyright" prefix for the four text atoms
@@ -64,6 +66,7 @@ object Mp4Tagger {
         if (artist.isNotBlank()) items += textItem("©ART", artist)
         if (!albumArtist.isNullOrBlank()) items += textItem("aART", albumArtist)
         if (!album.isNullOrBlank()) items += textItem("©alb", album)
+        trackNumber?.takeIf { it in 1..0xFFFF }?.let { items += trackItem(it) }
         // `©lyr` is a UTF-8 text atom like the three above, with no length limit
         // and no objection to newlines, so LRC goes in as-is. There is a
         // separate `Sync Lyrics`/`sylt`-style representation in some tools;
@@ -295,6 +298,10 @@ object Mp4Tagger {
     /** Type indicator 1 = UTF-8 text. */
     private fun textItem(fourCc: String, text: String): ByteArray =
         box(fourCc, dataAtom(1, text.toByteArray(Charsets.UTF_8)))
+
+    /** `trkn`: implicit type 0, then two reserved bytes, the number and the total (0, unknown) as 16-bit, two more reserved. */
+    private fun trackItem(number: Int): ByteArray =
+        box("trkn", dataAtom(0, byteArrayOf(0, 0, (number shr 8).toByte(), number.toByte(), 0, 0, 0, 0)))
 
     /** Type indicator 13 = JPEG, 14 = PNG. */
     private fun coverItem(image: ByteArray, isPng: Boolean): ByteArray =
