@@ -67,10 +67,10 @@ object DesktopDownloadQueue {
     /** Everything queued, running or just failed, keyed by videoId. */
     val active: StateFlow<Map<String, DesktopDownloadItem>> = _active
 
-    private val _finished = MutableSharedFlow<Song>(extraBufferCapacity = 64)
+    private val _finished = MutableSharedFlow<DesktopDownloadItem>(extraBufferCapacity = 64)
 
-    /** Tracks that reached disk, for the library to record. */
-    val finished: SharedFlow<Song> = _finished
+    /** Tracks that reached disk, with the page they were downloaded from, for the library to record. */
+    val finished: SharedFlow<DesktopDownloadItem> = _finished
 
     /**
      * Adds [song] to the queue, unless it is already in it.
@@ -165,7 +165,7 @@ object DesktopDownloadQueue {
                         outcome.fold(
                             onSuccess = { saved ->
                                 _active.update { it - id }
-                                _finished.tryEmit(saved)
+                                _finished.tryEmit(item.copy(song = saved))
                             },
                             onFailure = { failed(id, item, it) },
                         )

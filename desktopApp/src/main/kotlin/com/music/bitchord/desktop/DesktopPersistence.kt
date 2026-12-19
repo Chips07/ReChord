@@ -82,6 +82,13 @@ class DesktopPersistence {
 
     fun saveDownloads(songs: List<Song>) = writeSongs(KEY_DOWNLOADS, songs)
 
+    /** The album or playlist page each download came from, keyed by videoId. */
+    fun downloadPlaces(): Map<String, DownloadPlace> =
+        readLines(KEY_DOWNLOAD_PLACES).mapNotNull(::decodeDownloadPlace).toMap()
+
+    fun saveDownloadPlaces(places: Map<String, DownloadPlace>) =
+        writeLines(KEY_DOWNLOAD_PLACES, places.map { (videoId, place) -> encodeDownloadPlace(videoId, place) })
+
     fun playlists(): List<DesktopPlaylist> = readLines(KEY_PLAYLISTS).mapNotNull(::decodePlaylist)
 
     fun savePlaylists(playlists: List<DesktopPlaylist>) = writeLines(KEY_PLAYLISTS, playlists.map(DesktopPlaylist::toPreferenceLine))
@@ -287,18 +294,13 @@ class DesktopPersistence {
         return DesktopPlaylist(id, title, songs)
     }
 
-    private fun encode(value: String): String =
-        Base64.getUrlEncoder().withoutPadding().encodeToString(value.toByteArray(StandardCharsets.UTF_8))
-
-    private fun decode(value: String): String =
-        runCatching { String(Base64.getUrlDecoder().decode(value), StandardCharsets.UTF_8) }.getOrDefault("")
-
     private companion object {
         const val KEY_LIKED_IDS = "liked_ids"
         const val KEY_DISLIKED_IDS = "disliked_ids"
         const val KEY_HISTORY = "history"
         const val KEY_QUEUE = "queue"
         const val KEY_DOWNLOADS = "downloads"
+        const val KEY_DOWNLOAD_PLACES = "download_places"
         const val KEY_PLAYLISTS = "playlists"
         const val KEY_MODULE_INDEX_URL = "module_index_url"
         private const val KEY_ORIGINAL_VERSIONS = "original_versions"
@@ -348,3 +350,36 @@ private fun DesktopPlaylist.toPreferenceLine(): String = listOf(
         })
     },
 ).joinToString("#")
+
+private fun encode(value: String): String =
+    Base64.getUrlEncoder().withoutPadding().encodeToString(value.toByteArray(StandardCharsets.UTF_8))
+
+private fun decode(value: String): String =
+    runCatching { String(Base64.getUrlDecoder().decode(value), StandardCharsets.UTF_8) }.getOrDefault("")
+
+/** One saved line: `videoId|browseId|title|playlist|albumArtist|trackNumber|trackCount`, each field encoded. */
+internal fun encodeDownloadPlace(videoId: String, place: DownloadPlace): String = listOf(
+    videoId,
+    place.browseId.orEmpty(),
+    place.title,
+    place.playlist.toString(),
+    place.albumArtist.orEmpty(),
+    place.trackNumber.toString(),
+    place.trackCount.toString(),
+).joinToString("|", transform = ::encode)
+
+/** The reverse of [encodeDownloadPlace]; a line it cannot read gives null and is skipped. */
+internal fun decodeDownloadPlace(line: String): Pair<String, DownloadPlace>? {
+    val fields = line.split("|").map(::decode)
+    if (fields.size < 7) return null
+    val videoId = fields[0].ifBlank { return null }
+    val title = fields[2].ifBlank { return null }
+    return videoId to DownloadPlace(
+        title = title,
+        playlist = fields[3].toBooleanStrictOrNull() ?: return null,
+        albumArtist = fields[4].ifBlank { null },
+        trackNumber = fields[5].toIntOrNull() ?: return null,
+        trackCount = fields[6].toIntOrNull() ?: return null,
+        browseId = fields[1].ifBlank { null },
+    )
+}
