@@ -25,9 +25,15 @@ import java.awt.Dimension
 import java.awt.Rectangle
 import java.awt.Toolkit
 import kotlin.math.roundToInt
+import kotlin.system.exitProcess
 import org.jetbrains.compose.resources.painterResource
 
 fun main() {
+    // Before anything reads or writes the shared preferences; see DesktopSingleInstance.
+    if (!DesktopSingleInstance.claim(DesktopTrackLog.directory) { DesktopWindowVisibility.show() }) {
+        DesktopTrackLog.log("ReChord is already running; brought its window forward and quit")
+        exitProcess(0)
+    }
     disableOnnxTelemetry()
     // Before any WebView exists, so the sign-in window can start over with an empty jar.
     DesktopWebCookies.install()
