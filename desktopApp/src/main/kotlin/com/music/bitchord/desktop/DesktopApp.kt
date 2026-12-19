@@ -413,6 +413,12 @@ private const val TYPEAHEAD_MEDIA_DEBOUNCE_MS = 400L
 /** How many playable rows the dropdown shows, matching Android's own limit. */
 private const val TYPEAHEAD_MEDIA_LIMIT = 8
 
+/**
+ * How many downloads the library remembers: enough for several whole playlists, while keeping the
+ * saved record and the file check at startup small.
+ */
+private const val MAX_DOWNLOAD_RECORDS = 2_000
+
 private const val INITIAL_RADIO_TRACKS = 24
 
 /** An artist's top songs, capped so the release shelves are not buried. */
@@ -632,6 +638,8 @@ fun BitChordDesktopApp() {
     var dislikedIds by remember { mutableStateOf(persistence.dislikedIds()) }
     val overlays = remember { DesktopOverlays() }
     var downloads by remember { mutableStateOf(persistence.downloads()) }
+    // The page each download came from, for the Downloads page's Playlists tab.
+    var downloadPlaces by remember { mutableStateOf(persistence.downloadPlaces()) }
     var localScanned by remember { mutableStateOf<List<Song>>(emptyList()) }
     var localSongs by remember { mutableStateOf<List<Song>>(emptyList()) }
     val downloadQueue by DesktopDownloadQueue.active.collectAsState()
@@ -1207,7 +1215,9 @@ fun BitChordDesktopApp() {
         scope.launch {
             withContext(Dispatchers.IO) { DesktopDownloadManager.delete(song) }
             downloads = downloads.filterNot { it.videoId == song.videoId }
+            downloadPlaces = downloadPlaces - song.videoId
             persistence.saveDownloads(downloads)
+            persistence.saveDownloadPlaces(downloadPlaces)
         }
     }
 
@@ -1224,6 +1234,7 @@ fun BitChordDesktopApp() {
                 albumArtist = collectionCredit(it.subtitle).takeIf(String::isNotBlank),
                 trackNumber = 0,
                 trackCount = songs.size,
+                browseId = it.browseId,
             )
         }
         songs.forEachIndexed { index, song ->
@@ -2693,6 +2704,11 @@ fun BitChordDesktopApp() {
             downloads = onDisk
             persistence.saveDownloads(onDisk)
         }
+        val kept = downloads.mapTo(HashSet(), Song::videoId)
+        if (!kept.containsAll(downloadPlaces.keys)) {
+            downloadPlaces = downloadPlaces.filterKeys(kept::contains)
+            persistence.saveDownloadPlaces(downloadPlaces)
+        }
         loadHome()
     }
 
@@ -2711,9 +2727,20 @@ fun BitChordDesktopApp() {
     // What reached disk goes into the library's own record, which is what the Downloads page and
     // every row's tick read from.
     LaunchedEffect(Unit) {
-        DesktopDownloadQueue.finished.collect { saved ->
-            downloads = (listOf(saved) + downloads.filterNot { it.videoId == saved.videoId }).take(200)
-            persistence.saveDownloads(downloads)
+        DesktopDownloadQueue.finished.collect { done ->
+            val saved = done.song
+            downloads = (listOf(saved) + downloads.filterNot { it.videoId == saved.videoId }).take(MAX_DOWNLOAD_RECORDS)
+            val kept = downloads.mapTo(HashSet(), Song::videoId)
+            val place = done.place?.let { mapOf(saved.videoId to it) }.orEmpty()
+            downloadPlaces = (downloadPlaces - saved.videoId + place).filterKeys(kept::contains)
+            // Up to MAX_DOWNLOAD_RECORDS lines per save, once per finished track: off the UI thread.
+            // The collector waits for it, so saves stay in order.
+            val records = downloads
+            val places = downloadPlaces
+            withContext(Dispatchers.IO) {
+                persistence.saveDownloads(records)
+                persistence.saveDownloadPlaces(places)
+            }
         }
     }
 
@@ -4487,6 +4514,7 @@ fun BitChordDesktopApp() {
                         destination == DesktopDestination.DOWNLOADS -> Box(Modifier.fillMaxSize()) {
                             DesktopDownloadsPage(
                                 downloads = downloads,
+                                places = downloadPlaces,
                                 onSongClick = { playSong(it, source = DesktopQueueSource(DesktopStrings["downloads", "Downloads"], PlaybackSourceType.BROWSE)) },
                                 contentPadding = contentPadding,
                                 menu = { song -> songMenu(song) },
@@ -5818,12 +5846,26 @@ private fun DesktopHistoryPage(
 @Composable
 private fun DesktopDownloadsPage(
     downloads: List<Song>,
+    places: Map<String, DownloadPlace>,
     onSongClick: (Song) -> Unit,
     contentPadding: PaddingValues,
     menu: (@Composable (Song) -> Unit)? = null,
 ) {
+    // Each playlist downloaded as a whole, its tracks in the playlist's own order.
+    val playlists = remember(downloads, places) {
+        downloads.mapNotNull { song -> places[song.videoId]?.takeIf(DownloadPlace::playlist)?.let { song to it } }
+            .groupBy { (_, place) -> place.browseId ?: place.title }
+            .values.map { rows ->
+                java.util.AbstractMap.SimpleEntry<String, List<Song>>(
+                    rows.first().second.title,
+                    rows.sortedBy { (_, place) -> place.trackNumber }.map { (song, _) -> song },
+                )
+            }
+            .sortedBy { it.key.lowercase() }
+    }
     DesktopLocalMusicPage(
         songs = downloads,
+        playlists = playlists,
         onSongClick = onSongClick,
         contentPadding = contentPadding,
         menu = menu,
@@ -5848,6 +5890,8 @@ private fun DesktopLocalMusicPage(
     emptyDescription: String = "Put audio files in your Music folder and reopen this page.",
     persistenceKey: String = "local",
     menu: (@Composable (Song) -> Unit)? = null,
+    /** Whole playlists to list under their own tab; none hides the tab. */
+    playlists: List<Map.Entry<String, List<Song>>> = emptyList(),
 ) {
     val persistence = remember { DesktopPersistence() }
     var selectedTab by remember(persistenceKey) { mutableStateOf(0) }
@@ -5869,12 +5913,21 @@ private fun DesktopLocalMusicPage(
         )
     }
     var drillDown by remember(persistenceKey) { mutableStateOf<Pair<String, List<Song>>?>(null) }
+    fun matches(song: Song) =
+        searchQuery.isBlank() || song.title.contains(searchQuery, true) || song.artist.contains(searchQuery, true) ||
+            song.albumName.orEmpty().contains(searchQuery, true)
     val filteredSongs = remember(songs, sort, searchQuery) {
-        songs.sortedForDesktopLibrary(sort).filter { song ->
-            searchQuery.isBlank() || song.title.contains(searchQuery, true) || song.artist.contains(searchQuery, true) ||
-                song.albumName.orEmpty().contains(searchQuery, true)
+        songs.sortedForDesktopLibrary(sort).filter(::matches)
+    }
+    val filteredPlaylists = remember(playlists, searchQuery) {
+        playlists.mapNotNull { group ->
+            group.value.filter(::matches).takeIf(List<Song>::isNotEmpty)
+                ?.let { java.util.AbstractMap.SimpleEntry(group.key, it) }
         }
     }
+    val tabs = if (playlists.isEmpty()) listOf("Songs", "Artists", "Albums") else listOf("Songs", "Artists", "Albums", "Playlists")
+    // Deleting the last playlist download takes its tab away; fall back to the one before it.
+    val tab = selectedTab.coerceAtMost(tabs.lastIndex)
     val artists = remember(filteredSongs) {
         filteredSongs.groupBy { it.artist.ifBlank { "On This Computer" } }
             .entries.sortedBy { it.key.lowercase() }
@@ -5915,9 +5968,9 @@ private fun DesktopLocalMusicPage(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            TabRow(selectedTabIndex = selectedTab, containerColor = Color.Transparent) {
-                listOf("Songs", "Artists", "Albums").forEachIndexed { index, label ->
-                    Tab(selected = selectedTab == index, onClick = { selectedTab = index }, text = { Text(label) })
+            TabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
+                tabs.forEachIndexed { index, label ->
+                    Tab(selected = tab == index, onClick = { selectedTab = index }, text = { Text(label) })
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -5930,10 +5983,11 @@ private fun DesktopLocalMusicPage(
                 }
                 Spacer(Modifier.height(6.dp))
                 DesktopLibrarySongContent(drillDown!!.second, view, onSongClick, menu)
-            } else when (selectedTab) {
-                0 -> DesktopLibrarySongContent(filteredSongs, view, onSongClick, menu)
-                1 -> DesktopLibraryGroupingContent(artists, view, onGroupClick = { drillDown = it })
-                else -> DesktopLibraryGroupingContent(albums, view, onGroupClick = { drillDown = it })
+            } else when (tabs[tab]) {
+                "Songs" -> DesktopLibrarySongContent(filteredSongs, view, onSongClick, menu)
+                "Artists" -> DesktopLibraryGroupingContent(artists, view, onGroupClick = { drillDown = it })
+                "Albums" -> DesktopLibraryGroupingContent(albums, view, onGroupClick = { drillDown = it })
+                else -> DesktopLibraryGroupingContent(filteredPlaylists, view, onGroupClick = { drillDown = it })
             }
         }
     }

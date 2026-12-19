@@ -30,6 +30,8 @@ data class DownloadPlace(
     val trackNumber: Int,
     /** How many tracks the page lists, so every number is padded to the same width. */
     val trackCount: Int,
+    /** The page's own id, so two playlists sharing a title stay apart on the Downloads page. */
+    val browseId: String? = null,
 )
 
 /** Downloads resolved audio into the user's own ReChord folder. */
