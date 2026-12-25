@@ -156,6 +156,37 @@ private data class Pending(
     }
 }
 
+/**
+ * A playlist whose songs were downloaded: its name, cover and song order, so the Downloads page
+ * can show it. The songs and their files stay the index's own; one song may be in several.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+internal data class DownloadedPlaylist(
+    @EncodeDefault val v: Int = 1,
+    val id: String,
+    val title: String,
+    val thumbnailUrl: String? = null,
+    val songIds: List<String>,
+)
+
+/** One playlist, whichever way it was opened: YouTube Music puts "VL" before a playlist's id to browse it. */
+internal fun playlistKey(browseId: String): String = browseId.removePrefix("VL")
+
+/** [playlist]'s songs that are downloaded, in the playlist's order. */
+internal fun downloadedSongsOf(playlist: DownloadedPlaylist, downloads: List<Song>): List<Song> {
+    val byId = downloads.associateBy { it.videoId }
+    return playlist.songIds.mapNotNull(byId::get)
+}
+
+/** The playlists with at least one of [ids]. */
+internal fun List<DownloadedPlaylist>.withAnyOf(ids: Set<String>): List<DownloadedPlaylist> =
+    filter { playlist -> playlist.songIds.any { it in ids } }
+
+/** The list with [playlist] in it: over its older record, in the same place, or first when new. */
+internal fun List<DownloadedPlaylist>.keeping(playlist: DownloadedPlaylist): List<DownloadedPlaylist> =
+    if (none { it.id == playlist.id }) listOf(playlist) + this else map { if (it.id == playlist.id) playlist else it }
+
 /** The first pending format, a whole Song; read once and converted. */
 @Serializable
 private data class PendingV0(val song: Song, val tries: Int = 0)
@@ -198,6 +229,8 @@ object IosDownloads {
     private val indexPath get() = "$dir/index.json"
     private val sidePath get() = "$dir/index.side.json"
     private val pendingPath get() = "$dir/pending.json"
+    /** Named as an index, which [readIndex] skips: any other name there is taken for a song's file. */
+    private val playlistsPath get() = "$dir/index.playlists.json"
 
     private val entries = MutableStateFlow<List<Entry>>(emptyList())
     private var mainReadable = false
@@ -212,6 +245,10 @@ object IosDownloads {
 
     /** [id]'s downloaded file size in bytes (0 when unknown); read alongside [songs]. */
     fun bytesOf(id: String): Long = entries.value.firstOrNull { it.id == id }?.bytes ?: 0L
+
+    private val _playlists = MutableStateFlow<List<DownloadedPlaylist>>(emptyList())
+    /** Playlists downloaded from their page, newest first; one may have no song on the phone (yet). */
+    internal val playlists: StateFlow<List<DownloadedPlaylist>> = _playlists.asStateFlow()
 
     private val _busy = MutableStateFlow(emptySet<String>())
     /** Video ids being downloaded now. */
@@ -238,6 +275,8 @@ object IosDownloads {
         watchNetwork()
         scope.launch {
             val read = withContext(Dispatchers.IO) { readIndex() }
+            val playlistsOnDisk = withContext(Dispatchers.IO) { readPlaylists() }
+            _playlists.update { kept -> kept + playlistsOnDisk.filterNot { p -> kept.any { it.id == p.id } } }
             mainReadable = read.mainReadable
             sideReadable = read.sideReadable
             // Merged, not replaced: a download finished or removed before this read stays as it is.
@@ -256,6 +295,8 @@ object IosDownloads {
             installed = true
             saveIndex(afterSave = if (mainReadable && read.sideExists) ::dropSideAfterMerge else null)
             savePending()
+            dropEmptyPlaylists()
+            savePlaylists()
             resumePending()
         }
         NSNotificationCenter.defaultCenter.addObserverForName(
@@ -290,6 +331,25 @@ object IosDownloads {
             savePending()
         }
         start(song)
+    }
+
+    /** Remembers a playlist whose [songs] are downloaded or being downloaded, for the Downloads page. */
+    fun keepPlaylist(browseId: String, title: String, thumbnailUrl: String?, songs: List<Song>) {
+        val ids = songs.map { it.videoId }.filter(::isFileSafeId).distinct()
+        if (ids.isEmpty()) return
+        val kept = _playlists.value.keeping(DownloadedPlaylist(id = playlistKey(browseId), title = title, thumbnailUrl = thumbnailUrl, songIds = ids))
+        if (kept == _playlists.value) return
+        _playlists.value = kept
+        savePlaylists()
+    }
+
+    /** A playlist goes with its last song; never while the index is unread, when its songs only seem gone. */
+    private fun dropEmptyPlaylists() {
+        if (!installed || !mainReadable) return
+        val left = _playlists.value.withAnyOf(entries.value.mapTo(HashSet()) { it.id } + pending.value.map { it.id })
+        if (left == _playlists.value) return
+        _playlists.value = left
+        savePlaylists()
     }
 
     private fun resumePending() {
@@ -538,6 +598,7 @@ object IosDownloads {
         IosPlayback.releaseFile(id)
         publish(entries.value.filterNot { it.id == id })
         if (installed && !mainReadable) { removedWhileUnreadable += id; changedWhileUnreadable -= id }
+        dropEmptyPlaylists()
         scope.launch {
             // Every file of that id, whatever its name (an id that can't name a file has none).
             if (safe) withContext(Dispatchers.IO) {
@@ -653,6 +714,21 @@ object IosDownloads {
             runCatching { json.decodeFromJsonElement(Pending.serializer(), element) }.getOrNull()
                 ?: runCatching { json.decodeFromJsonElement(PendingV0.serializer(), element).let { Pending.of(it.song).copy(tries = it.tries) } }.getOrNull()
         }
+    }
+
+    /** Entry by entry, as the index; a file that can't be read at all is copied aside before it is written over. */
+    private fun readPlaylists(): List<DownloadedPlaylist> {
+        val (list, _) = readList(playlistsPath)
+        if (list == null) {
+            TrackLog.w("IosDownloads", "the downloaded playlists can't be read; the file is kept as .bad")
+            if (!files.fileExistsAtPath("$playlistsPath.bad")) files.copyItemAtPath(playlistsPath, toPath = "$playlistsPath.bad", error = null)
+        }
+        return list.orEmpty().mapNotNull { runCatching { json.decodeFromJsonElement(DownloadedPlaylist.serializer(), it) }.getOrNull() }
+    }
+
+    private fun savePlaylists() {
+        if (!installed) return
+        write(playlistsPath, json.encodeToString(ListSerializer(DownloadedPlaylist.serializer()), _playlists.value), "the downloaded playlists")
     }
 
     private fun saveIndex(afterSave: (() -> Unit)? = null) {

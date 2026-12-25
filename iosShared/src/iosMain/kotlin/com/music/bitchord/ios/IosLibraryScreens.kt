@@ -103,6 +103,8 @@ internal sealed interface LibraryPage {
     data object VinylLook : LibraryPage
     data object Liked : LibraryPage
     data object Downloads : LibraryPage
+    /** A downloaded playlist's songs, under Downloads: read from the phone, so it opens offline. */
+    data class DownloadedPlaylist(val id: String, val title: String) : LibraryPage
     data object History : LibraryPage
     /** Songs on this iPhone: all of them, or one folder's ([folder], a path). */
     data class OnThisPhone(val folder: String? = null, val title: String = "On this $deviceName") : LibraryPage
@@ -299,7 +301,7 @@ internal fun SectionHeader(title: String, action: Pair<String, () -> Unit>? = nu
 }
 
 @Composable
-private fun DownloadRow(song: Song, all: List<Song>, index: Int, playback: IosPlayback.State) {
+private fun DownloadRow(song: Song, all: List<Song>, index: Int, playback: IosPlayback.State, source: String = "Downloads") {
     var confirm by remember { mutableStateOf(false) }
     val size = IosDownloads.bytesOf(song.videoId)
     IosTrackRow(
@@ -307,7 +309,7 @@ private fun DownloadRow(song: Song, all: List<Song>, index: Int, playback: IosPl
         subtitle = song.artist + if (size > 0) " · ${sizeLabel(size)}" else "",
         downloaded = true,
         playback = playback,
-        onClick = { IosPlayback.play(all, index, "Downloads") },
+        onClick = { IosPlayback.play(all, index, source) },
         menu = listOf("Remove download" to { confirm = true }),
     )
     if (confirm) {
@@ -440,11 +442,23 @@ private fun FolderRow(name: String, subtitle: String, menu: List<Pair<String, ()
 
 /** One of Library's lists, with Play and Shuffle over it. */
 @Composable
-internal fun IosLibraryList(page: LibraryPage, padding: PaddingValues, playback: IosPlayback.State, onBack: () -> Unit) {
+internal fun IosLibraryList(
+    page: LibraryPage,
+    padding: PaddingValues,
+    playback: IosPlayback.State,
+    go: (LibraryPage) -> Unit,
+    onBack: () -> Unit,
+) {
     val colors = LocalIosColors.current
     val account by IosAccount.state.collectAsState()
     val downloads by IosDownloads.songs.collectAsState()
     val localSongs by IosLocalMusic.songs.collectAsState()
+    val playlists by IosDownloads.playlists.collectAsState()
+    // Downloads' playlists, each with its songs on the phone; one with none is not shown.
+    val downloadedPlaylists = remember(page, playlists, downloads) {
+        if (page != LibraryPage.Downloads) emptyList()
+        else playlists.map { it to downloadedSongsOf(it, downloads) }.filter { (_, songs) -> songs.isNotEmpty() }
+    }
     val localHistory by IosHistory.songs.collectAsState()
     // Signed in, History is YouTube Music's own (every device); otherwise what this iPhone played.
     // Signed in: the account's history, or null while it loads; a failure says so. Signed out
@@ -460,6 +474,11 @@ internal fun IosLibraryList(page: LibraryPage, padding: PaddingValues, playback:
     val (title, songs, source) = when (page) {
         LibraryPage.Liked -> Triple("Liked songs", account.liked, "Liked songs")
         LibraryPage.Downloads -> Triple("Downloads", downloads, "Downloads")
+        is LibraryPage.DownloadedPlaylist -> Triple(
+            page.title,
+            playlists.firstOrNull { it.id == page.id }?.let { downloadedSongsOf(it, downloads) }.orEmpty(),
+            page.title,
+        )
         LibraryPage.History -> Triple("History", if (account.signedIn) remoteHistory.orEmpty() else localHistory, "History")
         is LibraryPage.OnThisPhone -> Triple(
             page.title,
@@ -469,7 +488,7 @@ internal fun IosLibraryList(page: LibraryPage, padding: PaddingValues, playback:
         else -> Triple("", emptyList(), null)
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding())) {
-        item { BackRow("Library", onBack) }
+        item { BackRow(if (page is LibraryPage.DownloadedPlaylist) "Downloads" else "Library", onBack) }
         item { LargeTitle(title) }
         if (page == LibraryPage.History && account.signedIn && remoteHistory == null) {
             item {
@@ -489,7 +508,7 @@ internal fun IosLibraryList(page: LibraryPage, padding: PaddingValues, playback:
             item {
                 Text(
                     when (page) {
-                        LibraryPage.Downloads -> "Songs you download play without a connection. Download from a song's menu in the player."
+                        LibraryPage.Downloads, is LibraryPage.DownloadedPlaylist -> "Songs you download play without a connection. Download from a song's menu in the player."
                         LibraryPage.History -> if (account.signedIn) "Songs you play on YouTube Music show up here." else "Songs you play show up here."
                         LibraryPage.Liked -> "Songs you like on YouTube Music show up here."
                         else -> "Put music in the Files app under On My $deviceName › ReChord › Music, or add a folder."
@@ -498,9 +517,20 @@ internal fun IosLibraryList(page: LibraryPage, padding: PaddingValues, playback:
                 )
             }
         }
+        if (downloadedPlaylists.isNotEmpty()) {
+            item { SectionHeader("Playlists") }
+            itemsIndexed(downloadedPlaylists, key = { _, (p, _) -> "playlist:${p.id}" }) { _, (playlist, inIt) ->
+                PlaylistRow(
+                    playlist.title,
+                    countText(inIt.size, "song") + downloadsSize(inIt).let { if (it > 0) " · ${sizeLabel(it)}" else "" },
+                    playlist.thumbnailUrl ?: inIt.first().thumbnailUrl,
+                ) { go(LibraryPage.DownloadedPlaylist(playlist.id, playlist.title)) }
+            }
+            item { SectionHeader("Songs") }
+        }
         itemsIndexed(songs, key = { i, s -> "${s.videoId}#$i" }) { i, song ->
-            if (page == LibraryPage.Downloads) {
-                DownloadRow(song, songs, i, playback)
+            if (page == LibraryPage.Downloads || page is LibraryPage.DownloadedPlaylist) {
+                DownloadRow(song, songs, i, playback, source ?: "Downloads")
             } else {
                 IosTrackRow(
                     song = song,

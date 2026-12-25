@@ -71,6 +71,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -337,7 +338,14 @@ private fun IosRoot() {
                                 LibraryPage.Addons -> IosAddonsScreen(content) { libraryPages = libraryPages.dropLast(1) }
                                 LibraryPage.PlayerStyle -> IosPlayerStyleScreen(content, playback) { libraryPages = libraryPages.dropLast(1) }
                                 LibraryPage.VinylLook -> IosVinylLookScreen(content, playback) { libraryPages = libraryPages.dropLast(1) }
-                                else -> IosLibraryList(page, content, playback) { libraryPages = libraryPages.dropLast(1) }
+                                // Keyed: a list opened from another starts at its own top.
+                                else -> key(page) {
+                                    IosLibraryList(
+                                        page, content, playback,
+                                        go = { libraryPages = libraryPages + it },
+                                        onBack = { libraryPages = libraryPages.dropLast(1) },
+                                    )
+                                }
                             }
                         }
                         detail?.let { IosDetailScreen(it, playback, content, open) { detail = null } }

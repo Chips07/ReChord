@@ -374,7 +374,14 @@ private fun StyledPlayer(
             lyricsPane = { LyricsView(song, playback) },
             queuePane = { QueuePanel(playback) },
             quality = { QualityBadge() },
-            actions = { BottomRow(view, toggle) },
+            // These layouts have no Shuffle of their own; the queue, when open, shows its toggle.
+            // Large text grows only so far here, as in the default player: the row keeps its room.
+            actions = {
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.3f))) {
+                    BottomRow(view, toggle, shuffle = playback.shuffle.takeIf { view != PlayerView.QUEUE })
+                }
+            },
         )
         }
         if (view == PlayerView.MAIN) {
@@ -819,14 +826,36 @@ private fun ControlIcon(icon: ImageVector, label: String, size: androidx.compose
     }
 }
 
-/** Lyrics, the output and the queue; the view shown has its button filled. */
+/**
+ * Lyrics, the output and the queue; the view shown has its button filled. With [shuffle] (on or
+ * off), Shuffle too, for the players whose controls lack it.
+ */
 @Composable
-private fun BottomRow(view: PlayerView, toggle: (PlayerView) -> Unit) {
+private fun BottomRow(view: PlayerView, toggle: (PlayerView) -> Unit, shuffle: Boolean? = null) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         ViewButton(Icons.Rounded.Lyrics, "Lyrics", view == PlayerView.LYRICS) { toggle(PlayerView.LYRICS) }
-        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { OutputPill() }
+        if (shuffle == null) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { OutputPill() }
+        } else {
+            BoxWithConstraints(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                // Too narrow beside Shuffle for even a short name (a small iPad window): the icon alone.
+                OutputPill(iconOnly = maxWidth < 64.dp + 56.dp * LocalDensity.current.fontScale)
+            }
+            ShuffleButton(shuffle)
+            Spacer(Modifier.width(8.dp))
+        }
         ViewButton(Icons.AutoMirrored.Rounded.QueueMusic, "Queue", view == PlayerView.QUEUE) { toggle(PlayerView.QUEUE) }
     }
+}
+
+@Composable
+private fun ShuffleButton(on: Boolean) {
+    val colors = LocalIosColors.current
+    Box(
+        Modifier.size(44.dp).then(if (on) Modifier.clip(CircleShape).background(colors.on) else Modifier.glass(CircleShape))
+            .toggleable(value = on, role = Role.Switch) { IosPlayback.toggleShuffle() },
+        contentAlignment = Alignment.Center,
+    ) { Icon(Icons.Rounded.Shuffle, "Shuffle", tint = if (on) colors.background else colors.on, modifier = Modifier.size(22.dp)) }
 }
 
 @Composable
@@ -846,7 +875,7 @@ private fun ViewButton(icon: ImageVector, label: String, selected: Boolean, onCl
  */
 @OptIn(ExperimentalForeignApi::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun OutputPill() {
+private fun OutputPill(iconOnly: Boolean = false) {
     val colors = LocalIosColors.current
     val route by IosPlayback.route.collectAsState()
     val name = route?.let { if (it.builtIn) deviceName else it.portName.ifBlank { null } } ?: deviceName
@@ -854,12 +883,12 @@ private fun OutputPill() {
     val popups by PlayerPopups.open.collectAsState()
     Box {
         Row(
-            Modifier.height(44.dp).glass(CircleShape).padding(horizontal = 18.dp),
+            Modifier.height(44.dp).glass(CircleShape).padding(horizontal = if (iconOnly) 12.dp else 18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.Airplay, null, tint = colors.on, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(name, color = colors.on, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 160.dp))
+            Icon(Icons.Rounded.Airplay, if (iconOnly) name else null, tint = colors.on, modifier = Modifier.size(20.dp))
+            if (!iconOnly) Spacer(Modifier.width(8.dp))
+            if (!iconOnly) Text(name, color = colors.on, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 160.dp))
         }
         if (popups == 0) UIKitView(
             factory = {

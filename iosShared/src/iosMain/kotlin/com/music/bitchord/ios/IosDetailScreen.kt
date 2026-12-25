@@ -139,7 +139,7 @@ fun IosDetailScreen(
                 state = list,
                 contentPadding = PaddingValues(top = padding.calculateTopPadding() + 60.dp, bottom = padding.calculateBottomPadding()),
             ) {
-                item { DetailHeader(s, target.type) }
+                item { DetailHeader(s, target) }
                 if (s.songs.isEmpty()) {
                     item {
                         Text(
@@ -165,7 +165,8 @@ fun IosDetailScreen(
 }
 
 @Composable
-private fun DetailHeader(s: DetailState.Loaded, type: BrowseType) {
+private fun DetailHeader(s: DetailState.Loaded, target: DetailTarget) {
+    val type = target.type
     val colors = LocalIosColors.current
     val downloaded by IosDownloads.songs.collectAsState()
     val busy by IosDownloads.busy.collectAsState()
@@ -174,6 +175,17 @@ private fun DetailHeader(s: DetailState.Loaded, type: BrowseType) {
     val downloadable = s.songs.filter { it.localPath == null }
     val missing = downloadable.filter { it.videoId !in ids }
     val inFlight = downloadable.any { it.videoId in busy }
+    // As facts() has it: what is neither an album nor an artist is a playlist.
+    val isPlaylist = type != BrowseType.ALBUM && type != BrowseType.ARTIST
+    val keep = { IosDownloads.keepPlaylist(target.browseId, s.title, s.art, downloadable) }
+    if (isPlaylist) {
+        // One downloaded before playlists were remembered is listed once its page is opened, and one
+        // already listed follows the page's order and new songs.
+        val playlists by IosDownloads.playlists.collectAsState()
+        val listed = playlists.any { it.id == playlistKey(target.browseId) }
+        val whole = downloadable.isNotEmpty() && missing.isEmpty()
+        LaunchedEffect(s, listed, whole) { if (listed || whole) keep() }
+    }
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -217,7 +229,10 @@ private fun DetailHeader(s: DetailState.Loaded, type: BrowseType) {
                     missing.isEmpty() -> Box(Modifier.size(44.dp).glass(CircleShape), contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.DownloadDone, "Downloaded", tint = colors.on, modifier = Modifier.size(22.dp))
                     }
-                    else -> GlassRoundButton(Icons.Rounded.Download, "Download") { missing.forEach(IosDownloads::download) }
+                    else -> GlassRoundButton(Icons.Rounded.Download, "Download") {
+                        if (isPlaylist) keep()
+                        missing.forEach(IosDownloads::download)
+                    }
                 }
                 PlayButton(Icons.Rounded.PlayArrow, "Play", white = true, modifier = Modifier.weight(1f)) {
                     IosPlayback.play(s.songs, 0, s.title)
