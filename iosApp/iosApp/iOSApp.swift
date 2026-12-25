@@ -25,6 +25,9 @@ struct iOSApp: App {
         IosSources.shared.install(store: sourcesStore)
         IosDownloads.shared.install(backgroundTasks: BackgroundTasks())
         IosLocalMusic.shared.install(access: FolderAccess.shared)
+        PlayerCardActions.shuffle = { IosLockScreen.shared.toggleShuffle() }
+        PlayerCardActions.like = { IosLockScreen.shared.toggleLike(songId: $0) }
+        IosLockScreen.shared.install(card: PlayerCard.shared)
     }
 
     var body: some Scene {

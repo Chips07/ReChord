@@ -362,7 +362,7 @@ private fun StyledPlayer(
             reduceAnimation = reduceAnimation,
             onSeek = { IosPlayback.seekTo(it) },
             // A like means something only signed in, and only for a song YouTube knows.
-            onFavorite = { if (account.signedIn && song.localPath == null) rate(song, liked) },
+            onFavorite = { if (canLike(song, account.signedIn)) rate(song, liked) },
             onPrevious = { IosPlayback.previous() },
             onPlayPause = { IosPlayback.toggle() },
             onNext = { IosPlayback.next() },
@@ -605,12 +605,13 @@ private fun TitleRow(song: Song, open: (DetailTarget) -> Unit) {
 private fun LikeButton(song: Song) {
     val account by IosAccount.state.collectAsState()
     val overrides by LikeState.overrides.collectAsState()
-    if (!account.signedIn || song.localPath != null) return
+    if (!canLike(song, account.signedIn)) return
     val liked = overrides[song.videoId] == LikeStatus.LIKE
     GlassRoundButton(if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (liked) "Remove like" else "Like") { rate(song, liked) }
 }
 
-private fun rate(song: Song, liked: Boolean) {
+/** Turns [song]'s like on, or off when it is [liked]; the lock screen's heart too. */
+internal fun rate(song: Song, liked: Boolean) {
     val next = if (liked) LikeStatus.INDIFFERENT else LikeStatus.LIKE
     LikeState.set(song.videoId, next)
     likeScope.launch {
@@ -1004,7 +1005,7 @@ private fun SyncedLines(lines: List<LyricLine>, blur: Boolean) {
 }
 
 /** Lines light up this much before their time: the eye leads the ear. */
-private const val LEAD_MS = 250L
+internal const val LEAD_MS = 250L
 
 // ---- Queue -----------------------------------------------------------------------------------
 

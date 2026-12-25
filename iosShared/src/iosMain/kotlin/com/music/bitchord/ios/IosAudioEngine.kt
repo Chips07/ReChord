@@ -474,8 +474,21 @@ object IosAudioEngine : IosAudioOutput {
         publish(track, positionSeconds())
     }
 
-    private fun publish(track: Track, elapsed: Double) =
-        sink.nowPlaying(track.song.title, track.song.artist, track.song.thumbnailUrl, track.durationSeconds, elapsed, playing)
+    private fun publish(track: Track, elapsed: Double) {
+        val artist = sungLine?.takeIf { it.first == track.song.videoId }?.second ?: track.song.artist
+        sink.nowPlaying(track.song.title, artist, track.song.thumbnailUrl, track.durationSeconds, elapsed, playing)
+    }
+
+    /** The song being sung and its line, which iOS's music card shows in the artist's place. Main thread. */
+    private var sungLine: Pair<String, String>? = null
+
+    /** [line] of song [videoId] is being sung; null gives the artist back. Another song never shows it. */
+    internal fun setSungLine(videoId: String, line: String?) {
+        val next = line?.let { videoId to it }
+        if (next == sungLine) return
+        sungLine = next
+        publishHeard()
+    }
 
     // ---- the audio thread ------------------------------------------------
 

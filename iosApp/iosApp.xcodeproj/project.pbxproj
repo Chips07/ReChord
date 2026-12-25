@@ -12,7 +12,36 @@
 		A10000000000000000000103 /* SignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* SignIn.swift */; };
 		A10000000000000000000104 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007 /* Assets.xcassets */; };
 		A10000000000000000000105 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000008 /* PrivacyInfo.xcprivacy */; };
+		A10000000000000000000106 /* PlayerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000009 /* PlayerCard.swift */; };
+		A10000000000000000000107 /* PlayerCardActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000010 /* PlayerCardActivity.swift */; };
+		A10000000000000000000108 /* PlayerCardActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000010 /* PlayerCardActivity.swift */; };
+		A10000000000000000000109 /* PlayerCardWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* PlayerCardWidget.swift */; };
+		A10000000000000000000110 /* ReChordCard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A10000000000000000000013 /* ReChordCard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A10000000000000000000901 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000601 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000402;
+			remoteInfo = ReChordCard;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A10000000000000000000504 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A10000000000000000000110 /* ReChordCard.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A10000000000000000000001 /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
@@ -23,10 +52,22 @@
 		A10000000000000000000007 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A10000000000000000000008 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A10000000000000000000005 /* ReChord.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ReChord.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000009 /* PlayerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerCard.swift; sourceTree = "<group>"; };
+		A10000000000000000000010 /* PlayerCardActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerCardActivity.swift; sourceTree = "<group>"; };
+		A10000000000000000000011 /* PlayerCardWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerCardWidget.swift; sourceTree = "<group>"; };
+		A10000000000000000000012 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000000000000000000013 /* ReChordCard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ReChordCard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A10000000000000000000201 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000202 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -40,6 +81,8 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000302 /* iosApp */,
+				A10000000000000000000307 /* ReChordCard */,
+				A10000000000000000000308 /* Shared */,
 				A10000000000000000000304 /* Configuration */,
 				A10000000000000000000305 /* Products */,
 			);
@@ -62,6 +105,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000002 /* AudioEngine.swift */,
+				A10000000000000000000009 /* PlayerCard.swift */,
 			);
 			path = Audio;
 			sourceTree = "<group>";
@@ -86,8 +130,26 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000005 /* ReChord.app */,
+				A10000000000000000000013 /* ReChordCard.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000307 /* ReChordCard */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000011 /* PlayerCardWidget.swift */,
+				A10000000000000000000012 /* Info.plist */,
+			);
+			path = ReChordCard;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000308 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000010 /* PlayerCardActivity.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -101,15 +163,33 @@
 				A10000000000000000000502 /* Sources */,
 				A10000000000000000000201 /* Frameworks */,
 				A10000000000000000000503 /* Resources */,
+				A10000000000000000000504 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A10000000000000000000902 /* PBXTargetDependency */,
 			);
 			name = iosApp;
 			productName = iosApp;
 			productReference = A10000000000000000000005 /* ReChord.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A10000000000000000000402 /* ReChordCard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000703 /* Build configuration list for PBXNativeTarget "ReChordCard" */;
+			buildPhases = (
+				A10000000000000000000505 /* Sources */,
+				A10000000000000000000202 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ReChordCard;
+			productName = ReChordCard;
+			productReference = A10000000000000000000013 /* ReChordCard.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -135,6 +215,7 @@
 			projectRoot = "";
 			targets = (
 				A10000000000000000000401 /* iosApp */,
+				A10000000000000000000402 /* ReChordCard */,
 			);
 		};
 /* End PBXProject section */
@@ -181,10 +262,29 @@
 				A10000000000000000000101 /* iOSApp.swift in Sources */,
 				A10000000000000000000102 /* AudioEngine.swift in Sources */,
 				A10000000000000000000103 /* SignIn.swift in Sources */,
+				A10000000000000000000106 /* PlayerCard.swift in Sources */,
+				A10000000000000000000107 /* PlayerCardActivity.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000505 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000108 /* PlayerCardActivity.swift in Sources */,
+				A10000000000000000000109 /* PlayerCardWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A10000000000000000000902 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000402 /* ReChordCard */;
+			targetProxy = A10000000000000000000901 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A10000000000000000000801 /* Debug */ = {
@@ -297,6 +397,48 @@
 			};
 			name = Release;
 		};
+		A10000000000000000000805 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ReChordCard/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).lyrics";
+				PRODUCT_NAME = ReChordCard;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A10000000000000000000806 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ReChordCard/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).lyrics";
+				PRODUCT_NAME = ReChordCard;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -314,6 +456,15 @@
 			buildConfigurations = (
 				A10000000000000000000803 /* Debug */,
 				A10000000000000000000804 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000703 /* Build configuration list for PBXNativeTarget "ReChordCard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000805 /* Debug */,
+				A10000000000000000000806 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
